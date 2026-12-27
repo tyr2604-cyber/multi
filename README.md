@@ -2,15 +2,15 @@
 
 **One app for a whole small town: food, taxi, services and leisure.**
 
-[Live app](https://multi-misto.pages.dev) · [Promo video, 43 s](docs/promo/multi-promo.mp4) · [Architecture](docs/architecture.md) · [Case study in Russian](docs/case-study.ru.md)
+[Live app](https://multi-misto.pages.dev) · [Promo video, 43 s](https://tyr2604-cyber.github.io/multi/) · [Architecture](docs/architecture.md) · [Case study in Russian](docs/case-study.ru.md)
 
 ![Customer, restaurant page, courier, kitchen and administrator screens](docs/img/screens.webp)
 
 ## Promo video
 
-[![Five frames from the promo video](docs/promo/frames.webp)](docs/promo/multi-promo.mp4)
+[![Five frames from the promo video](docs/promo/frames.webp)](https://tyr2604-cyber.github.io/multi/)
 
-[Watch the video](docs/promo/multi-promo.mp4) (vertical, Ukrainian captions). [How it was made](docs/promo/README.md).
+[Watch the video](https://tyr2604-cyber.github.io/multi/) (vertical, Ukrainian captions). [How it was made](docs/promo/README.md).
 
 ## Why
 
