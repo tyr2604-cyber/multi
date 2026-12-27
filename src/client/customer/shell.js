@@ -4,7 +4,8 @@ import { canInstall } from '../core/install.js';
 import { Store } from '../core/store.js';
 import { lines, stepper } from './partner.js';
 import * as TK from '../../shared/rules.js';
-import * as SC from '../core/scenes.js';
+import * as PH from '../core/photos.js';
+import * as SC from '../core/vehicles.js';
 import { LANG, LANGS } from '../core/i18n.js';
 import * as UI from '../core/ui.js';
 import { S, acts, esc, ico, money, open } from '../core/ui.js';
@@ -31,7 +32,13 @@ const CATS = {
     bg: '#bfe0ff',
     sc: 'lift',
   },
-  leisure: { kinds: ['fun'], t: 'Отдых', d: 'Лодки, лазертаг, рыбалка, дети', bg: '#a9e3ef', sc: 'boat' },
+  leisure: {
+    kinds: ['fun'],
+    t: 'Отдых',
+    d: 'Кино, боулинг, вода, баня, мастер-классы и не только',
+    bg: '#a9e3ef',
+    sc: 'boat',
+  },
   services: {
     kinds: ['care'],
     t: 'Услуги',
@@ -191,7 +198,7 @@ acts.dish = v =>
       i = p.items.find(x => x.id === b);
     return markup`
       <div class="pic dishp">
-        ${Store.photo(i.photo) ? `<img src="${esc(Store.photo(i.photo))}" alt="">` : SC.dish(i.art)}
+        ${Store.photo(i.photo) ? `<img src="${esc(Store.photo(i.photo))}" alt="">` : PH.dish(i)}
       </div>
       <h2>${esc(i.name)}</h2>
       <p>${esc(i.desc)}</p>

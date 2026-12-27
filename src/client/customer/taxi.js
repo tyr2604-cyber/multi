@@ -3,7 +3,7 @@ import { F, acts, esc, ico, inp, money, seg, views } from '../core/ui.js';
 import * as TK from '../../shared/rules.js';
 import { live, shell } from './shell.js';
 import * as Maps from '../core/map.js';
-import * as SC from '../core/scenes.js';
+import * as SC from '../core/vehicles.js';
 import { me, pays, sent, who } from './cart.js';
 import { Store } from '../core/store.js';
 

@@ -2,7 +2,7 @@ import { markup } from '../core/markup.js';
 import { esc, ico, money, phoneOr, views } from '../core/ui.js';
 import { favs, live, shell } from './shell.js';
 import { Store } from '../core/store.js';
-import * as SC from '../core/scenes.js';
+import * as PH from '../core/photos.js';
 
 // Power cut: only saved data, works without a network
 views.light = () => {
@@ -20,7 +20,7 @@ views.light = () => {
             <h1>Нет света? Еда есть</h1>
             <p style="max-width:34em;margin-top:8px">Номера и простое меню сохранены в телефоне. Позвоните, и заказ примут голосом.</p>
           </div>
-          <div class="pic">${SC.scene('city', 1)}</div>
+          <div class="pic">${PH.scene('night')}</div>
         </section>
         <div class="wrap" style="padding-bottom:40px">
           <p style="padding:18px 0">

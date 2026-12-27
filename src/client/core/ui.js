@@ -2,7 +2,8 @@
 import { inapp, os, standalone } from './platform.js';
 import { markup } from './markup.js';
 import { Store } from './store.js';
-import * as SC from './scenes.js';
+import * as PH from './photos.js';
+import * as SC from './sound.js';
 import { LANG, tr, trs } from './i18n.js';
 import * as TK from '../../shared/rules.js';
 
@@ -64,13 +65,13 @@ const views = {},
 const pic = (o, cls = 'pic') =>
   markup`
     <div class="${cls}">
-      ${Store.photo(o.photo) ? `<img src="${esc(Store.photo(o.photo))}" alt="" loading="lazy">` : SC.scene(o.scene || 'taxi', o.kind === 'taxi' ? o.color : undefined)}
+      ${Store.photo(o.photo) ? `<img src="${esc(Store.photo(o.photo))}" alt="" loading="lazy">` : PH.scene(o.scene)}
     </div>
   `;
 const art = i =>
   markup`
     <div class="art">
-      ${Store.photo(i.photo) ? `<img src="${esc(Store.photo(i.photo))}" alt="" loading="lazy">` : SC.dish(i.art)}
+      ${Store.photo(i.photo) ? `<img src="${esc(Store.photo(i.photo))}" alt="" loading="lazy">` : PH.dish(i)}
     </div>
   `;
 const inp = (k, label, o = {}) =>
@@ -114,7 +115,7 @@ const phoneOr = p => (p.phone ? tel(p.phone) : '<span class="mute">Телефо�
 const empty = (scene, t, d, btn = '') =>
   markup`
     <div class="empty">
-      <div class="pic">${SC.scene(scene)}</div>
+      <div class="pic">${PH.scene(scene)}</div>
       <h2>${t}</h2>
       <p class="mute">${d}</p>${btn}
     </div>

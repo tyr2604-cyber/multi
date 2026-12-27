@@ -2,9 +2,15 @@
 
 **One app for a whole small town: food, taxi, services and leisure.**
 
-[Live app](https://multi-misto.pages.dev) · [Architecture](docs/architecture.md) · [Case study in Russian](docs/case-study.ru.md)
+[Live app](https://multi-misto.pages.dev) · [Promo video, 43 s](docs/promo/multi-promo.mp4) · [Architecture](docs/architecture.md) · [Case study in Russian](docs/case-study.ru.md)
 
 ![Customer, restaurant page, courier, kitchen and administrator screens](docs/img/screens.webp)
+
+## Promo video
+
+[![Five frames from the promo video](docs/promo/frames.webp)](docs/promo/multi-promo.mp4)
+
+[Watch the video](docs/promo/multi-promo.mp4) (vertical, Ukrainian captions). [How it was made](docs/promo/README.md).
 
 ## Why
 
@@ -12,7 +18,7 @@ In a small town, dinner is ordered in one chat, a taxi in another, and a plumber
 
 Large delivery and taxi services rarely come to towns this size. Local businesses, couriers and drivers are already there; they lack one shared place. Multi is that place.
 
-- **For residents and newcomers:** menus with prices, a taxi fare before the ride, services and leisure in one search, in Ukrainian, Russian and English. No registration.
+- **For residents and newcomers:** menus with prices, a taxi fare before the ride, services and dozens of example places to go (bowling, cinema, horse riding, pottery, paddleboarding, sauna and more) in one search, in Ukrainian, Russian and English. No registration.
 - **For businesses:** orders go straight to a kitchen board, with a stop list, table bookings and settlements.
 - **For couriers and drivers:** pay, distance and route are visible before accepting an order.
 - **During power cuts:** a saved menu and phone numbers open without a connection.
@@ -75,8 +81,8 @@ The schema is created on the first request.
 
 ## Stack
 
-JavaScript (ES modules), CSS, SVG · Cloudflare Pages, Workers and D1 · Web Push, Service Worker, Geolocation · Leaflet, OpenStreetMap, Nominatim, OSRM · esbuild, ESLint, Prettier, `node:test`, GitHub Actions
+JavaScript (ES modules), CSS animation, WebP, SVG · Cloudflare Pages, Workers and D1 · Web Push, Service Worker, Geolocation · Leaflet, OpenStreetMap, Nominatim, OSRM · esbuild, ESLint, Prettier, `node:test`, GitHub Actions
 
 ## Content
 
-The gut11 menu and photos belong to the restaurant. Other businesses in the catalogue are examples, are labelled as such, and can be hidden by the administrator. Map data © OpenStreetMap contributors.
+The gut11 menu and photos belong to the restaurant. Other businesses in the catalogue are examples, are labelled as such, and can be hidden by the administrator. Their pictures are AI-generated illustrations; where a gut11 dish has no photo, an example picture is shown and the menu says so. Map data © OpenStreetMap contributors.

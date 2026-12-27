@@ -1304,7 +1304,7 @@ label.f {
 }
 .hit {
   flex: none;
-  width: 212px;
+  width: 164px;
   scroll-snap-align: start;
   text-align: left;
   display: grid;
@@ -1312,8 +1312,8 @@ label.f {
   align-content: start;
 }
 .hit img {
-  width: 212px;
-  height: 150px;
+  width: 164px;
+  height: 128px;
   object-fit: cover;
   border-radius: 20px;
 }

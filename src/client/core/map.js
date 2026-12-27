@@ -1,7 +1,7 @@
 /* Map: Leaflet and OpenStreetMap. Tiles, address search and routes are free and need no keys. */
 import { markup } from './markup.js';
 import { Store } from './store.js';
-import * as SC from './scenes.js';
+import * as SC from './vehicles.js';
 import * as UI from './ui.js';
 import { F, S, acts, esc, hooks, ico, need, open } from './ui.js';
 import { LANG } from './i18n.js';

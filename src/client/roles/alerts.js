@@ -1,7 +1,7 @@
 import { Store } from '../core/store.js';
 import { R } from './shell.js';
 import { trs } from '../core/i18n.js';
-import * as SC from '../core/scenes.js';
+import * as SC from '../core/sound.js';
 import * as UI from '../core/ui.js';
 import { toast } from '../core/ui.js';
 

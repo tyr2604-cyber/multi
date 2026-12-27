@@ -3,7 +3,7 @@ import { APP, K, day0, fill, install, kpi, notif, pinBox, pinf, shell } from './
 import * as UI from '../core/ui.js';
 import { F, S, acts, area, empty, esc, ico, inp, money, need, open, tel, toast, views } from '../core/ui.js';
 import { Store } from '../core/store.js';
-import * as SC from '../core/scenes.js';
+import * as PH from '../core/photos.js';
 import * as TK from '../../shared/rules.js';
 import * as Maps from '../core/map.js';
 import { firm, itemsTab, tariff, ticketCard } from './partner.js';
@@ -29,7 +29,7 @@ views.admin = () => {
       Store.D.setup
         ? markup`
           <form class="login">
-            <div class="pic">${SC.scene('quest')}</div>
+            <div class="pic">${PH.scene('office')}</div>
             <h1>Первый вход</h1>
             <p>Введите одноразовый код и придумайте свой PIN. Код сработает только один раз.</p>
             ${inp('code', 'Одноразовый код', { attr: 'autocomplete="off" autocapitalize="characters"' })}${pinf('pin', 'Ваш PIN, 6 цифр')}
@@ -38,7 +38,7 @@ views.admin = () => {
         `
         : markup`
           <form class="login">
-            <div class="pic">${SC.scene('quest')}</div>
+            <div class="pic">${PH.scene('office')}</div>
             <h1>Вход</h1>${pinf('pin', 'PIN, 6 цифр')}
             <button class="btn hot wide" type="submit" data-a="alogin">Войти</button>
           </form>

@@ -1,0 +1,166 @@
+/* Photographs breathe: a slow zoom and drift, different for neighbouring pictures. */
+.scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene,
+  .card .pic img,
+  .phero .pic img,
+  .cov img {
+    animation: drift 18s ease-in-out infinite alternate;
+    transform-origin: 40% 45%;
+    will-change: transform;
+  }
+  .card:nth-child(even) .pic img,
+  .tile:nth-child(even) .scene {
+    animation-duration: 23s;
+    animation-delay: -9s;
+    transform-origin: 62% 55%;
+  }
+  .card,
+  .tile,
+  .it {
+    animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .cards > :nth-child(2),
+  .tiles > :nth-child(2),
+  .menu > :nth-child(2) {
+    animation-delay: 0.07s;
+  }
+  .cards > :nth-child(3),
+  .tiles > :nth-child(3),
+  .menu > :nth-child(3) {
+    animation-delay: 0.14s;
+  }
+  .cards > :nth-child(n + 4),
+  .tiles > :nth-child(n + 4),
+  .menu > :nth-child(n + 4) {
+    animation-delay: 0.2s;
+  }
+  .show .scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    animation: show 28s ease-in-out infinite;
+  }
+  .show .scene:first-child {
+    animation-delay: -1.5s;
+  }
+  .show .scene:nth-child(2) {
+    animation-delay: 5.5s;
+  }
+  .show .scene:nth-child(3) {
+    animation-delay: 12.5s;
+  }
+  .show .scene:nth-child(4) {
+    animation-delay: 19.5s;
+  }
+}
+.show {
+  position: relative;
+  height: 100%;
+}
+.hero .pic {
+  -webkit-mask-image: linear-gradient(transparent, #000 42%);
+  mask-image: linear-gradient(transparent, #000 42%);
+  overflow: hidden;
+}
+.show .scene:not(:first-child) {
+  position: absolute;
+  inset: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .show .scene:not(:first-child) {
+    display: none;
+  }
+}
+@keyframes drift {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.12) translate(-1.6%, -1%);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+@keyframes show {
+  0% {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+  4%,
+  25% {
+    opacity: 1;
+  }
+  29%,
+  100% {
+    opacity: 0;
+    transform: scale(1.13) translate(-1.5%, -1%);
+  }
+}
+/* Places to go: a strip that scrolls sideways */
+.rail {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-bottom: 8px;
+  margin-top: 14px;
+}
+.shot {
+  flex: 0 0 min(62%, 230px);
+  scroll-snap-align: start;
+  text-align: left;
+  display: grid;
+  gap: 8px;
+}
+.shot .ph {
+  display: block;
+  height: 280px;
+  border-radius: 22px;
+  overflow: hidden;
+}
+.sheet > .pic,
+.login .pic,
+.empty .pic,
+.live .pic,
+.cov,
+.dishp,
+.art,
+.tile {
+  overflow: hidden;
+}
+.sheet > .pic,
+.login .pic,
+.empty .pic {
+  border-radius: 20px;
+}
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  z-index: -1;
+  background: linear-gradient(transparent, #1d133055);
+}
+.il {
+  font-size: 13px;
+}
+/* Turning wheels of the small vehicle icons */
+.spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

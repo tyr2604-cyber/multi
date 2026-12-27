@@ -2,7 +2,8 @@ import { markup } from '../core/markup.js';
 import { Store } from '../core/store.js';
 import { APP, KS, R, install, me, pinf, shell } from './shell.js';
 import { F, S, acts, area, empty, esc, ico, inp, need, sel, toast } from '../core/ui.js';
-import * as SC from '../core/scenes.js';
+import * as PH from '../core/photos.js';
+import * as SC from '../core/sound.js';
 import { trs } from '../core/i18n.js';
 import { startGeo, stopGeo } from './geo.js';
 import { mineNow } from './rider.js';
@@ -30,7 +31,7 @@ const gate = () => {
       [],
       markup`
         <div class="login">
-          <div class="pic">${SC.scene(APP[2])}</div>
+          <div class="pic">${PH.scene(APP[2])}</div>
           <h1>Заявка на проверке</h1>
           <p>Администратор проверит данные и откроет доступ. Экран обновится сам.</p>
           <div class="box">
@@ -54,7 +55,7 @@ const gate = () => {
       [],
       markup`
         <div class="login">
-          <div class="pic">${SC.scene(APP[2])}</div>
+          <div class="pic">${PH.scene(APP[2])}</div>
           <h1>${PITCH[R][0]}</h1>
           <p>${PITCH[R][1]}</p>
           <button class="btn hot wide" data-a="scr" data-v="join">Хочу работать</button>
@@ -68,7 +69,7 @@ const gate = () => {
     [],
     markup`
       <div class="login">
-        <div class="pic">${SC.scene(APP[2])}</div>
+        <div class="pic">${PH.scene(APP[2])}</div>
         ${
           a?.status === 'approved'
             ? '<h1>Вас приняли!</h1><p>Введите PIN, который придумали в заявке.</p>'

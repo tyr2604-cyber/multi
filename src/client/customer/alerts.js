@@ -3,7 +3,7 @@ import { trs } from '../core/i18n.js';
 import * as TK from '../../shared/rules.js';
 import * as UI from '../core/ui.js';
 import { toast } from '../core/ui.js';
-import * as SC from '../core/scenes.js';
+import * as SC from '../core/sound.js';
 
 // Notices about a status change
 const was = {};

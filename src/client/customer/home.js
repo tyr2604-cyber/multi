@@ -1,8 +1,8 @@
 import { markup } from '../core/markup.js';
 import { active, hits, installBox, live, shell } from './shell.js';
-import { F, esc, ico, money, views } from '../core/ui.js';
+import { F, esc, ico, money, views, pic } from '../core/ui.js';
 import { Store } from '../core/store.js';
-import * as SC from '../core/scenes.js';
+import * as PH from '../core/photos.js';
 import * as TK from '../../shared/rules.js';
 import { card } from './lists.js';
 
@@ -70,7 +70,7 @@ views.client = () => {
             <input id="f-q" data-f="q" data-live value="${esc(F.q)}" placeholder="Борщ, пицца, эвакуатор…" aria-label="Поиск" type="search">
           </div>
         </div>
-        <div class="pic">${SC.scene('city')}</div>
+        <div class="pic">${PH.show(['city', 'market', 'boat', 'concert'])}</div>
       </section>
       <div class="wrap">
         ${
@@ -101,7 +101,7 @@ views.client = () => {
                   ? markup`
             <button class="live" data-a="go" data-v="o-${esc(a.id)}">
               <span class="pic">
-                ${SC.scene(a.kind === 'taxi' ? 'taxi' : Store.partner(a.pid)?.scene || 'taxi')}
+                ${PH.scene(a.kind === 'taxi' ? 'taxi' : Store.partner(a.pid)?.scene || 'taxi')}
               </span>
               <span class="grow">
                 <b>${TK.STATUS[a.status]}</b>
@@ -118,14 +118,14 @@ views.client = () => {
               ['taxi', 'Такси', 'цена до вызова', 'taxi', 1],
               ['auto', 'Авто', 'ремонт и помощь', 'lift'],
               ['help', 'Дом', 'мастера', 'drill'],
-              ['leisure', 'Отдых', 'всё в городе', 'boat'],
+              ['leisure', 'Отдых', 'всё в городе', 'bowling'],
               ['services', 'Услуги', 'цветы, посылки', 'flowers'],
               ['light', 'Нет света', 'телефоны и простая еда', 'volt', 2],
             ]
               .map(
                 ([r, t, d, sc, big]) =>
                   markup`
-              <button class="tile ${big ? (big > 1 ? 'big full' : 'big') : ''}" data-a="go" data-v="${r}">${big > 1 ? SC.scene('city', 1) : SC.scene(sc)}
+              <button class="tile ${big ? (big > 1 ? 'big full' : 'big') : ''}" data-a="go" data-v="${r}">${PH.scene(big > 1 ? 'night' : sc)}
                 <span>${t}
                   <small>${d}</small>
                 </span>
@@ -147,6 +147,21 @@ views.client = () => {
               <button class="btn lite small" data-a="go" data-v="compare">Сравнить все цены</button>
             </div>
             <div class="cards">${groups().slice(0, 3).map(cmpBlock).join('')}</div>
+          </section>
+          <section class="sec">
+            <h2>Куда сходить</h2>
+            <div class="rail">
+              ${live(['fun'])
+                .map(
+                  p => markup`
+                <button class="shot" data-a="go" data-v="p-${esc(p.id)}">
+                  ${pic(p, 'ph')}
+                  <b>${esc(p.tag)}</b>
+                </button>
+              `,
+                )
+                .join('')}
+            </div>
           </section>
           <section class="sec">
             <div class="row sp">

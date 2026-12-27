@@ -20,7 +20,7 @@ src/
   apps.js             the seven installable apps
   shared/             rules, built-in catalogue; imported by both sides
   client/
-    core/             store, repainting, map, translation, scenes
+    core/             store, repainting, map, translation, photos, sounds
     customer/         one file per customer screen
     roles/            work apps: access, rider, partner, admin
     i18n/             dictionaries

@@ -7,7 +7,7 @@ import * as Maps from '../core/map.js';
 import { follow, here, watch } from './geo.js';
 import { APP, R, day0, digits, fill, install, kpi, notif, pinBox, shell } from './shell.js';
 import { LANG, LANGS, trs } from '../core/i18n.js';
-import * as SC from '../core/scenes.js';
+import * as PH from '../core/photos.js';
 import { moneyTab } from './money.js';
 
 // Rides and deliveries: one large button per step
@@ -154,7 +154,7 @@ const work = p => {
     !p.online && !cur
       ? markup`
     <div class="offl2">
-      <div class="pic">${SC.scene('city', 1)}</div>
+      <div class="pic">${PH.scene('night')}</div>
       <h1>Вы не на линии</h1>
       <p class="mute">Заказы приходят, когда вы выйдете на линию.</p>
       <button class="btn go" data-a="onoff">Выйти на линию</button>

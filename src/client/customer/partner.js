@@ -2,7 +2,7 @@ import { markup } from '../core/markup.js';
 import { F, S, acts, art, empty, esc, go, ico, money, open, phoneOr, pic, toast, views } from '../core/ui.js';
 import { Store } from '../core/store.js';
 import { asleep, cart, catOf, count, favs, rate, saveCart, shell } from './shell.js';
-import * as SC from '../core/scenes.js';
+import * as SC from '../core/sound.js';
 
 // Partner page
 const stepper = (id, n) =>
@@ -112,7 +112,7 @@ views.partner = r => {
             : ''
         }
         <section class="sec">
-          <h2 style="margin-bottom:14px">${eat ? 'Меню' : 'Услуги и цены'}</h2>
+          <h2 style="margin-bottom:14px">${eat ? 'Меню' : 'Услуги и цены'}</h2>${eat && its.some(i => !i.photo) ? '<p class="il mute">Часть фото — для примера, блюдо может выглядеть иначе.</p>' : ''}
           ${
             its.length
               ? `${

@@ -124,6 +124,8 @@ const shell = [
   '/vendor/leaflet.js',
   '/vendor/leaflet.css',
   '/img/gut-hero.webp',
+  '/img/town.webp',
+  '/img/night.webp',
   ...apps.filter(a => a.path).map(a => `/${a.path}/`),
   ...fonts,
 ];
