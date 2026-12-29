@@ -14,7 +14,7 @@ views.orders = () => {
     markup`
       <div class="wrap">
         <section class="sec">
-          <h1 style="margin-bottom:18px">Мои заказы</h1>
+          <h1 style="margin-bottom:18px">My orders</h1>
           ${
             l.length
               ? markup`
@@ -27,7 +27,7 @@ views.orders = () => {
                     <b>${esc(o.pname)}</b>${UI.tag(o)}
                   </span>
                   <span class="row sp mute sm">
-                    <span>№ ${esc(o.num)}, ${UI.when(o.ts)}</span>
+                    <span>No. ${esc(o.num)}, ${UI.when(o.ts)}</span>
                     <b>${money(o.total)}</b>
                   </span>
                 </button>
@@ -38,9 +38,9 @@ views.orders = () => {
           `
               : empty(
                   'taxi',
-                  'Заказов ещё нет',
-                  'Здесь будет видно, где курьер и когда приедет такси.',
-                  '<button class="btn" data-a="go" data-v="client">Выбрать услугу</button>',
+                  'No orders yet',
+                  'You will see where your courier is and when your taxi arrives.',
+                  '<button class="btn" data-a="go" data-v="client">Choose a service</button>',
                 )
           }
         </section>
@@ -55,7 +55,7 @@ views.order = r => {
       'orders',
       markup`
         <div class="wrap">
-          ${empty('quest', 'Заказ не найден', 'Он виден только на устройстве, с которого его сделали.', '<button class="btn" data-a="go" data-v="orders">Мои заказы</button>')}
+          ${empty('quest', 'Order not found', 'It is visible only on the device it was placed from.', '<button class="btn" data-a="go" data-v="orders">My orders</button>')}
         </div>
       `,
     );
@@ -72,15 +72,15 @@ views.order = r => {
         <div class="cols">
           <div class="stack-v">
             <button class="back" data-a="go" data-v="orders">${ico('back')}
-              <span>Мои заказы</span>
+              <span>My orders</span>
             </button>
             <h1>${TK.STATUS[o.status]}</h1>
             <p class="mute">
-              <span>${esc(o.pname)}</span>, <span>заказ</span> № ${esc(o.num)}
+              <span>${esc(o.pname)}</span>, <span>order</span> No. ${esc(o.num)}
             </p>
-            ${o.demo ? '<p class="warn">Пробный заказ: это заведение показано для примера.</p>' : ''}${
+            ${o.demo ? '<p class="warn">Test order: this business is only an example.</p>' : ''}${
               left && ['cooking', 'accepted'].includes(o.status)
-                ? `<p class="eta"><span>Готово примерно через</span> <b>${left} <span>мин</span></b></p>`
+                ? `<p class="eta"><span>Ready in about</span> <b>${left} <span>min</span></b></p>`
                 : ''
             }${
               move
@@ -100,7 +100,7 @@ views.order = r => {
                   (fresh
                     ? markup`
               <p class="sm mute">
-                <span>${o.mode === 'ride' ? 'Машина' : 'Курьер'} на карте, обновлено в</span> ${UI.time(pos.t)}
+                <span>${o.mode === 'ride' ? 'Car' : 'Courier'} on the map, updated at</span> ${UI.time(pos.t)}
               </p>
             `
                     : '')
@@ -112,20 +112,20 @@ views.order = r => {
             ${
               o.status === 'done'
                 ? o.review
-                  ? `<div class="box"><h3>Спасибо за отзыв</h3><p>${'★'.repeat(+o.review.stars)} ${esc(o.review.text)}</p></div>`
+                  ? `<div class="box"><h3>Thank you for your review</h3><p>${'★'.repeat(+o.review.stars)} ${esc(o.review.text)}</p></div>`
                   : markup`
               <div class="box">
-                <h3>Как всё прошло?</h3>
+                <h3>How did it go?</h3>
                 <div class="stars">
                   ${[1, 2, 3, 4, 5]
                     .map(
                       n => markup`
-                    <button class="${(F.stars || 0) >= n ? 'on' : ''}" data-a="star" data-v="${n}" aria-label="Оценка ${n}">★</button>
+                    <button class="${(F.stars || 0) >= n ? 'on' : ''}" data-a="star" data-v="${n}" aria-label="Rating ${n}">★</button>
                   `,
                     )
                     .join('')}
-                </div>${area('rev', 'Отзыв', 'Что понравилось, что исправить')}
-                <button class="btn" data-a="review" data-v="${esc(o.id)}">Оставить отзыв</button>
+                </div>${area('rev', 'Review', 'What you liked, what to improve')}
+                <button class="btn" data-a="review" data-v="${esc(o.id)}">Leave a review</button>
               </div>
             `
                 : ''
@@ -135,7 +135,7 @@ views.order = r => {
                 cur
                   ? markup`
                 <div class="line">
-                  <span>${o.mode === 'ride' ? 'Водитель' : 'Курьер'}</span>
+                  <span>${o.mode === 'ride' ? 'Driver' : 'Courier'}</span>
                   <b>${esc(cur.name)}</b>
                 </div>
                 ${cur.car ? `<div class="line"><span>${esc(cur.color)} ${esc(cur.car)}</span><b class="plate">${esc(cur.plate)}</b></div>` : ''}
@@ -143,39 +143,39 @@ views.order = r => {
                   : ''
               }
               <div class="row sp">
-                <span>Телефон</span>
-                ${tel(cur?.phone || p.phone) || '<span class="mute">Телефон скоро появится</span>'}
+                <span>Phone</span>
+                ${tel(cur?.phone || p.phone) || '<span class="mute">Phone number coming soon</span>'}
               </div>
               ${
                 !TK.closed(o) && !Store.pushIs()
-                  ? `<button class="btn lite" data-a="push">${ico('bell')}<span>Сообщать о заказе</span></button>`
+                  ? `<button class="btn lite" data-a="push">${ico('bell')}<span>Notify me about the order</span></button>`
                   : ''
               }${
                 o.date
                   ? markup`
                 <div class="line">
-                  <span>Когда</span>
+                  <span>When</span>
                   <b>${esc(o.date.split('-').reverse().join('.'))}, ${esc(o.time)}</b>
                 </div>
               `
                   : ''
               }${
                 o.table
-                  ? `<div class="line"><span>Стол</span><b>${+o.table}, <span>гостей</span> ${+o.guests}</b></div>`
+                  ? `<div class="line"><span>Table</span><b>${+o.table}, <span>guests</span> ${+o.guests}</b></div>`
                   : ''
               }${
                 o.pay === 'transfer' && !o.paid && !TK.closed(o)
                   ? markup`
                 <p>
-                  ${p.pay ? `<span>Реквизиты для перевода:</span> <b>${esc(p.pay)}</b>` : 'Реквизиты для перевода партнёр сообщит после подтверждения.'}
+                  ${p.pay ? `<span>Transfer details:</span> <b>${esc(p.pay)}</b>` : 'The partner will share transfer details after confirming.'}
                 </p>
               `
                   : ''
               }${
                 o.status === 'new' || (o.mode === 'ride' && o.status === 'accepted')
-                  ? `<button class="btn lite" data-a="cancel" data-v="${esc(o.id)}">Отменить заказ</button>`
+                  ? `<button class="btn lite" data-a="cancel" data-v="${esc(o.id)}">Cancel order</button>`
                   : ''
-              }${TK.closed(o) && (o.items || []).length && ['food', 'shop'].includes(o.kind) ? `<button class="btn" data-a="again" data-v="${esc(o.id)}">Повторить заказ</button>` : ''}
+              }${TK.closed(o) && (o.items || []).length && ['food', 'shop'].includes(o.kind) ? `<button class="btn" data-a="again" data-v="${esc(o.id)}">Order again</button>` : ''}
             </div>
             <div>${UI.receipt(o)}</div>
           </div>
@@ -186,21 +186,21 @@ views.order = r => {
 };
 acts.push = async () => {
   await Store.pushOn();
-  toast('Готово, сообщим даже при закрытом приложении');
+  toast('Done, we will notify you even when the app is closed');
 };
 acts.star = n => {
   F.stars = +n;
 };
 acts.review = async id => {
-  need(F.stars, 'Поставьте оценку от 1 до 5');
+  need(F.stars, 'Give a rating from 1 to 5');
   await Store.write('orders', id, { review: { stars: F.stars, text: (F.rev || '').slice(0, 500) } });
   F.stars = 0;
   F.rev = '';
-  toast('Отзыв опубликован');
+  toast('Review published');
 };
 acts.cancel = async id => {
   await Store.write('orders', id, { status: 'cancelled' });
-  toast('Заказ отменён');
+  toast('Order cancelled');
 };
 acts.again = id => {
   const o = Store.orders().find(x => x.id === id);

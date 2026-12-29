@@ -10,5 +10,11 @@ const b64u = b =>
     .replace(/\//g, '_')
     .replace(/=+$/, '');
 const DAY = 864e5;
+// Compares every character, whatever the first difference is
+const sameText = (a, b) => {
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+};
 
-export { E, DAY, enc, hex, rid, b64u, sha };
+export { E, DAY, enc, hex, rid, b64u, sameText, sha };

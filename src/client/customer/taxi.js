@@ -6,6 +6,7 @@ import * as Maps from '../core/map.js';
 import * as SC from '../core/vehicles.js';
 import { me, pays, sent, who } from './cart.js';
 import { Store } from '../core/store.js';
+import { decimal } from '../core/i18n.js';
 
 // Taxi
 views.taxi = () => {
@@ -25,7 +26,7 @@ views.taxi = () => {
           <span class="grow">
             <span class="sm mute">${t}</span>
             <br>
-            <b>${p ? esc(p.text) : 'Выбрать на карте'}</b>
+            <b>${p ? esc(p.text) : 'Choose on the map'}</b>
           </span>
         </button>
       `;
@@ -36,15 +37,15 @@ views.taxi = () => {
         <div class="cols">
           <div class="stack-v">
             <div class="row sp">
-              <h1>Такси</h1>${A && B ? `<b>${String(km).replace('.', ',')} км</b>` : ''}
+              <h1>Taxi</h1>${A && B ? `<b>${decimal(km)} km</b>` : ''}
             </div>
             ${Maps.box('taxi', [A && { ...A, i: 'a' }, B && { ...B, i: 'b' }], { route: 1 })}
-            <div class="stack-v" style="gap:8px">${row('A', 'a', 'Откуда', A)}${row('B', 'b', 'Куда', B)}
+            <div class="stack-v" style="gap:8px">${row('A', 'a', 'From', A)}${row('B', 'b', 'To', B)}
               <div class="row">
                 <button class="btn lite small" data-a="here">${ico('pin')}
-                  <span>Я здесь</span>
+                  <span>I am here</span>
                 </button>
-                ${A && B ? `<button class="btn lite small" data-a="flip">${ico('swap')}<span>Поменять местами</span></button>` : ''}
+                ${A && B ? `<button class="btn lite small" data-a="flip">${ico('swap')}<span>Swap</span></button>` : ''}
               </div>
             </div>
           </div>
@@ -63,22 +64,22 @@ views.taxi = () => {
                     ${SC.car(/^#[0-9a-f]{6}$/i.test(p.color) ? p.color : '#ffcf1a', 1)}
                   </svg>
                   <span class="grow">
-                    <b>${esc(p.name)}</b>${p.demo ? ' <span class="tag">Пример</span>' : ''}
+                    <b>${esc(p.name)}</b>${p.demo ? ' <span class="tag">Example</span>' : ''}
                     <br>
                     <span class="sm mute">
-                      <span>подача</span> ${+p.wait} <span>мин</span>
+                      <span>arrives in</span> ${+p.wait} <span>min</span>
                     </span>
                   </span>
                   <span class="price">${v ? money(v) : ''}</span>
                 </button>
               `,
                   )
-                  .join('') || '<p>Сейчас нет свободных служб такси.</p>'
+                  .join('') || '<p>No taxi companies available right now.</p>'
               }
             </div>
-            ${inp('entr', 'Комментарий водителю', { ph: 'Подъезд, ребёнок, багаж' })}${who()}${pays()}
+            ${inp('entr', 'Comment for the driver', { ph: 'Entrance, child, luggage' })}${who()}${pays()}
             <button class="btn hot wide" data-a="ride" ${km && pick ? '' : 'disabled'}>
-              ${km ? `<span>Вызвать за</span> ${money(pick?.v)}` : 'Укажите, откуда и куда'}
+              ${km ? `<span>Order for</span> ${money(pick?.v)}` : 'Choose where from and where to'}
             </button>
           </div>
         </div>
@@ -87,12 +88,12 @@ views.taxi = () => {
   );
 };
 acts.way = k =>
-  Maps.choose(k === 'A' ? 'Откуда едем' : 'Куда едем', F[k] || (k === 'B' ? F.A : null), p => {
+  Maps.choose(k === 'A' ? 'Where from' : 'Where to', F[k] || (k === 'B' ? F.A : null), p => {
     F[k] = p;
   });
 acts.here = async () => {
   const p = await Maps.locate();
-  p.text = (await Maps.reverse(p)) || 'Моё место';
+  p.text = (await Maps.reverse(p)) || 'My location';
   F.A = p;
 };
 acts.flip = () => {

@@ -11,7 +11,7 @@ const over = (base, m) => {
   return o;
 };
 const getConf = async D => ({
-  title: 'Что нужно сегодня?',
+  title: 'What do you need today?',
   city: '',
   center: null,
   fee: 10,

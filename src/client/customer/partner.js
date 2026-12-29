@@ -9,12 +9,12 @@ const stepper = (id, n) =>
   n
     ? markup`
       <span class="stp">
-        <button data-a="less" data-v="${esc(id)}" aria-label="Меньше">−</button>
+        <button data-a="less" data-v="${esc(id)}" aria-label="Less">−</button>
         <b class="num">${n}</b>
-        <button data-a="more" data-v="${esc(id)}" aria-label="Больше">+</button>
+        <button data-a="more" data-v="${esc(id)}" aria-label="More">+</button>
       </span>
     `
-    : `<button class="btn small" data-a="more" data-v="${esc(id)}">Добавить</button>`;
+    : `<button class="btn small" data-a="more" data-v="${esc(id)}">Add</button>`;
 views.partner = r => {
   const p = Store.partner(r.slice(2));
   if (!p || p.blocked || ['courier', 'driver'].includes(p.kind))
@@ -22,7 +22,7 @@ views.partner = r => {
       'client',
       markup`
         <div class="wrap">
-          ${empty('quest', 'Партнёр не найден', 'Возможно, он уже не работает с приложением.', '<button class="btn" data-a="go" data-v="client">На главную</button>')}
+          ${empty('quest', 'Partner not found', 'They may no longer work with the app.', '<button class="btn" data-a="go" data-v="client">Main screen</button>')}
         </div>
       `,
     );
@@ -42,7 +42,7 @@ views.partner = r => {
               ? markup`
               <button class="snd" data-a="snd" data-v="${esc(p.sound)}">${ico('snd')}
                 <span>
-                  ${S.snd ? 'Выключить звук' : p.sound === 'fire' ? 'Послушать костёр' : 'Послушать воду'}
+                  ${S.snd ? 'Turn sound off' : p.sound === 'fire' ? 'Listen to the fire' : 'Listen to the water'}
                 </span>
               </button>
             `
@@ -51,7 +51,7 @@ views.partner = r => {
           </div>
           <div class="info">
             <button class="back" data-a="go" data-v="${catOf(p.kind)}">${ico('back')}
-              <span>Назад</span>
+              <span>Back</span>
             </button>
             <h1>${esc(p.name)}</h1>
             <p>
@@ -66,9 +66,9 @@ views.partner = r => {
               eat
                 ? markup`
               <p class="mute">
-                <span>Доставка</span> ${money(p.fee)}, <span>${esc(p.eta)}</span>. ${
-                  +p.min ? `<span>Заказ</span> <span>от</span> ${money(p.min)}` : ''
-                }${+p.freeFrom ? ` <span>Бесплатно от</span> ${money(p.freeFrom)}` : ''}
+                <span>Delivery</span> ${money(p.fee)}, <span>${esc(p.eta)}</span>. ${
+                  +p.min ? `<span>Order</span> <span>from</span> ${money(p.min)}` : ''
+                }${+p.freeFrom ? ` <span>Free from</span> ${money(p.freeFrom)}` : ''}
               </p>
             `
                 : ''
@@ -79,31 +79,31 @@ views.partner = r => {
                 p.tables
                   ? markup`
                 <button class="btn" data-a="table" data-v="${esc(p.id)}">${ico('table')}
-                  <span>Забронировать стол</span>
+                  <span>Book a table</span>
                 </button>
               `
                   : ''
               }
               <button class="btn lite" data-a="fav" data-v="${esc(p.id)}">${ico('heart')}
-                <span>${favs.has(p.id) ? 'В избранном' : 'В избранное'}</span>
+                <span>${favs.has(p.id) ? 'In favourites' : 'Add to favourites'}</span>
               </button>
             </div>
           </div>
         </div>
         ${
           asleep(p)
-            ? '<p class="warn" style="margin-top:18px">Сейчас закрыто. Меню можно посмотреть, а стол забронировать заранее.</p>'
+            ? '<p class="warn" style="margin-top:18px">Closed now. You can view the menu and book a table in advance.</p>'
             : ''
         }${
           p.demo
-            ? '<p class="warn" style="margin-top:18px">Это пример заведения. Можно попробовать оформить заказ, но его никто не выполнит.</p>'
+            ? '<p class="warn" style="margin-top:18px">This is an example business. You can try placing an order, but nobody will fulfil it.</p>'
             : ''
-        }${p.closed ? '<p class="box" style="margin-top:18px">Сейчас закрыто. Посмотреть меню можно, заказать получится после открытия.</p>' : ''}
+        }${p.closed ? '<p class="box" style="margin-top:18px">Closed now. You can view the menu and order once it opens.</p>' : ''}
         ${
           p.get
             ? markup`
           <section class="sec">
-            <h2 style="margin-bottom:14px">Что вы получите</h2>
+            <h2 style="margin-bottom:14px">What you get</h2>
             <ul class="get">
               ${p.get.map(g => `<li>${ico('check')}<span>${esc(g)}</span></li>`).join('')}
             </ul>
@@ -112,7 +112,7 @@ views.partner = r => {
             : ''
         }
         <section class="sec">
-          <h2 style="margin-bottom:14px">${eat ? 'Меню' : 'Услуги и цены'}</h2>${eat && its.some(i => !i.photo) ? '<p class="il mute">Часть фото — для примера, блюдо может выглядеть иначе.</p>' : ''}
+          <h2 style="margin-bottom:14px">${eat ? 'Menu' : 'Services and prices'}</h2>${eat && its.some(i => !i.photo) ? '<p class="il mute">Some photos are examples; the dish may look different.</p>' : ''}
           ${
             its.length
               ? `${
@@ -157,7 +157,7 @@ views.partner = r => {
                           : eat
                             ? stepper(p.id + '/' + i.id, here ? cart.n[i.id] || 0 : 0)
                             : markup`
-                        <button class="btn small" data-a="book" data-v="${esc(p.id)}/${esc(i.id)}">${p.mode === 'call' ? 'Вызвать' : 'Записаться'}</button>
+                        <button class="btn small" data-a="book" data-v="${esc(p.id)}/${esc(i.id)}">${p.mode === 'call' ? 'Call out' : 'Book'}</button>
                       `
                       }
                     </div>
@@ -170,11 +170,11 @@ views.partner = r => {
           `,
                   )
                   .join('')}`
-              : '<p class="mute">Партнёр ещё заполняет список.</p>'
+              : '<p class="mute">The partner is still filling in the list.</p>'
           }
         </section>
         <section class="sec">
-          <h2 style="margin-bottom:14px">Отзывы</h2>
+          <h2 style="margin-bottom:14px">Reviews</h2>
           ${
             revs.length
               ? markup`
@@ -186,7 +186,7 @@ views.partner = r => {
                     markup`
                 <div class="box">
                   <b>${'★'.repeat(+v.stars || 0)}</b>
-                  <p>${esc(v.text) || 'Без комментария'}</p>
+                  <p>${esc(v.text) || 'No comment'}</p>
                   <p class="mute sm">${esc(v.name)}</p>
                 </div>
               `,
@@ -194,11 +194,11 @@ views.partner = r => {
                 .join('')}
             </div>
           `
-              : '<p class="mute">Отзыв можно оставить после выполненного заказа.</p>'
+              : '<p class="mute">You can leave a review after a completed order.</p>'
           }
         </section>
       </div>
-      ${eat && here && count() ? `<button class="btn hot bar" data-a="go" data-v="cart"><span>В корзину</span> ${money(sum())}</button>` : ''}
+      ${eat && here && count() ? `<button class="btn hot bar" data-a="go" data-v="cart"><span>Add to cart</span> ${money(sum())}</button>` : ''}
     `,
   );
 };
@@ -216,8 +216,8 @@ Object.assign(acts, {
     Store.ls.set('favs', [...favs]);
     toast(
       favs.has(id)
-        ? 'Добавили в избранное. Телефон сохранён для режима «Нет света».'
-        : 'Убрали из избранного',
+        ? 'Added to favourites. The phone number is saved for offline use.'
+        : 'Removed from favourites',
     );
   },
   jump: v =>
@@ -234,10 +234,10 @@ Object.assign(acts, {
       open(
         () =>
           markup`
-            <h2>В корзине заказ из другого места</h2>
-            <p>Один заказ собирает одно заведение. Очистить корзину и начать новый?</p>
-            <button class="btn hot" data-a="swapc" data-v="${esc(v)}">Начать новый заказ</button>
-            <button class="btn lite" data-a="shut">Оставить как есть</button>
+            <h2>Your cart has items from another place</h2>
+            <p>One order comes from one place. Clear the cart and start again?</p>
+            <button class="btn hot" data-a="swapc" data-v="${esc(v)}">Start a new order</button>
+            <button class="btn lite" data-a="shut">Leave as is</button>
           `,
       );
       return;

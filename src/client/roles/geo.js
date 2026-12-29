@@ -11,7 +11,7 @@ let watch,
 const startGeo = async () => {
   if (watch != null) return;
   here = await Maps.locate().catch(() => null);
-  if (!here) toast('Без геопозиции клиент не увидит вас на карте. Разрешите её в настройках.', true);
+  if (!here) toast('Without location the customer will not see you on the map. Allow it in settings.', true);
   else Store.api('pos', here).catch(() => {});
   follow();
 };

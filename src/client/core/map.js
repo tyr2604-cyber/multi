@@ -6,8 +6,8 @@ import * as UI from './ui.js';
 import { F, S, acts, esc, hooks, ico, need, open } from './ui.js';
 import { LANG } from './i18n.js';
 
-const KYIV = { lat: 50.4501, lng: 30.5234 };
-const center = () => Store.conf().center || KYIV;
+const GERMANY = { lat: 51.1634, lng: 10.4477 };
+const center = () => Store.conf().center || GERMANY;
 let lib;
 const load = () =>
   (lib ||= new Promise((ok, no) => {
@@ -36,7 +36,7 @@ const ICON = {
 const box = (key, pts, o = {}) =>
   markup`
     <div class="lmap ${o.cls || ''}" data-k="map-${esc(key)}" data-m="${esc(JSON.stringify({ pts: pts.filter(p => p && p.lat), route: !!o.route }))}">
-      <p>Загружаем карту…</p>
+      <p>Loading the map…</p>
     </div>
   `;
 const routes = {};
@@ -85,7 +85,7 @@ async function sync() {
   try {
     await load();
   } catch {
-    els.forEach(e => (e.innerHTML = '<p>Карта не загрузилась. Проверьте интернет.</p>'));
+    els.forEach(e => (e.innerHTML = '<p>The map did not load. Check your internet connection.</p>'));
     return;
   }
   for (const el of els) {
@@ -159,17 +159,17 @@ const locate = () =>
               Object.assign(
                 Error(
                   e.code === 1
-                    ? 'Доступ к геопозиции запрещён. Разрешите его в настройках или найдите адрес в поиске.'
-                    : 'Не удалось определить место. Найдите адрес в поиске.',
+                    ? 'Location access is blocked. Allow it in settings or search for the address.'
+                    : 'Could not find your location. Search for the address.',
                 ),
                 { user: 1 },
               ),
             ),
           { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 },
         )
-      : no(Object.assign(Error('Этот браузер не определяет место'), { user: 1 })),
+      : no(Object.assign(Error('This browser cannot detect location'), { user: 1 })),
   );
-const lang = () => (LANG === 'ru' ? 'ru,uk' : LANG === 'en' ? 'en,uk' : 'uk,ru');
+const lang = () => (LANG === 'de' ? 'de,en' : 'en,de');
 const short = a =>
   [a.road || a.pedestrian || a.footway || a.neighbourhood || a.suburb, a.house_number]
     .filter(Boolean)
@@ -191,7 +191,7 @@ const search = async (q, city) => {
     near =
       c && !city
         ? `&viewbox=${c.lng - 0.4},${c.lat + 0.3},${c.lng + 0.4},${c.lat - 0.3}&bounded=1`
-        : '&countrycodes=ua';
+        : '&countrycodes=de,at,ch,lu,li';
   const j = await (
     await fetch(
       `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=${lang()}${near}&q=${encodeURIComponent(q)}`,
@@ -217,8 +217,8 @@ function choose(title, start, done, city) {
       markup`
         <h2>${title}</h2>
         <form class="row pf">
-          <input id="f-pq" data-f="pq" value="${esc(F.pq)}" placeholder="${city ? 'Название города' : 'Улица и дом'}" aria-label="Адрес" autocomplete="off" enterkeyhint="search">
-          <button class="btn small" type="submit" data-a="pfind">Найти</button>
+          <input id="f-pq" data-f="pq" value="${esc(F.pq)}" placeholder="${city ? 'City name' : 'Street and building'}" aria-label="Address" autocomplete="off" enterkeyhint="search">
+          <button class="btn small" type="submit" data-a="pfind">Find</button>
         </form>
         ${
           pick.res.length
@@ -228,18 +228,18 @@ function choose(title, start, done, city) {
           </div>
         `
             : pick.none
-              ? '<p class="mute">Не нашли. Уточните адрес или передвиньте карту.</p>'
+              ? '<p class="mute">Not found. Refine the address or move the map.</p>'
               : ''
         }
         <div class="lmap pick" data-k="pick"></div>
         <p class="ptxt">
           <b>
-            ${pick.at?.text ? esc(pick.at.text) : 'Двигайте карту под меткой'}
+            ${pick.at?.text ? esc(pick.at.text) : 'Move the map under the pin'}
           </b>
         </p>
         <div class="row">
-          ${city ? '' : `<button class="btn lite" data-a="pme">${ico('pin')}<span>Где я</span></button>`}
-          <button class="btn hot grow" data-a="pok">Готово</button>
+          ${city ? '' : `<button class="btn lite" data-a="pme">${ico('pin')}<span>Where am I</span></button>`}
+          <button class="btn hot grow" data-a="pok">Ready</button>
         </div>
       `,
   );
@@ -271,7 +271,7 @@ async function mount() {
       deb = setTimeout(async () => {
         const t = await reverse(at);
         if (pick.at === at) {
-          at.text = t || 'Точка на карте';
+          at.text = t || 'Point on the map';
           UI.draw();
         }
       }, 700);
@@ -289,12 +289,12 @@ const jump = p => {
 };
 Object.assign(acts, {
   pfind: async () => {
-    need(F.pq?.trim(), 'Напишите адрес', 'pq');
+    need(F.pq?.trim(), 'Enter an address', 'pq');
     document.activeElement?.blur();
     try {
       pick.res = await search(F.pq.trim(), pick.city);
     } catch {
-      need(0, 'Поиск адреса сейчас не отвечает. Передвиньте карту.');
+      need(0, 'Address search is not responding. Move the map.');
     }
     pick.none = !pick.res.length;
     if (pick.res.length === 1) jump(pick.res[0]);
@@ -302,13 +302,13 @@ Object.assign(acts, {
   pset: i => jump(pick.res[i]),
   pme: async () => {
     const p = await locate();
-    p.text = (await reverse(p)) || 'Моё место';
+    p.text = (await reverse(p)) || 'My location';
     jump(p);
   },
   pok: async () => {
-    need(pick.at, 'Выберите место на карте');
+    need(pick.at, 'Choose a place on the map');
     const p = pick.at;
-    if (!p.text && !pick.city) p.text = (await reverse(p)) || 'Точка на карте';
+    if (!p.text && !pick.city) p.text = (await reverse(p)) || 'Point on the map';
     S.sheet = null;
     await pick.done({ lat: p.lat, lng: p.lng, text: String(p.text || F.pq || '').slice(0, 110) });
   },

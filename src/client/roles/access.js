@@ -10,19 +10,26 @@ import { mineNow } from './rider.js';
 
 // Sign-in, application, waiting for a decision
 const PITCH = {
-  courier: ['Доставляйте, когда удобно', 'Видите ресторан, маршрут и оплату до того, как взять заказ.'],
-  driver: [
-    'Вызовы без диспетчера',
-    'Цена и маршрут известны заранее. Вышли на линию, и заказы приходят сами.',
+  courier: [
+    'Deliver when it suits you',
+    'See the restaurant, the route and your pay before you take an order.',
   ],
-  restaurant: ['Заказы прямо на кухню', 'Меню, стоп-лист, столы и деньги в одном месте.'],
-  taxi: ['Ваша служба в приложении', 'Свой тариф, свои водители, все поездки на виду.'],
-  partner: ['Клиенты находят вас сами', 'Заявки с адресом, временем и ценой.'],
+  driver: [
+    'Rides without a dispatcher',
+    'Price and route are known in advance. Go online and orders come to you.',
+  ],
+  restaurant: ['Orders straight to the kitchen', 'Menu, stop list, tables and money in one place.'],
+  taxi: ['Your company in the app', 'Your own rates, your own drivers, every ride in view.'],
+  partner: ['Customers find you themselves', 'Requests with address, time and price.'],
 };
 const last = () => Store.apps().filter(a => KS.includes(a.kind))[0];
 const gate = () => {
   if (!Store.D.ver)
-    return shell(APP[0], [], empty(APP[2], 'Подключаемся…', 'Если экран не меняется, проверьте интернет.'));
+    return shell(
+      APP[0],
+      [],
+      empty(APP[2], 'Connecting…', 'If the screen does not change, check your internet connection.'),
+    );
   const a = last();
   if (F.scr === 'join') return joinForm();
   if (a?.status === 'pending' && F.scr !== 'login')
@@ -32,20 +39,20 @@ const gate = () => {
       markup`
         <div class="login">
           <div class="pic">${PH.scene(APP[2])}</div>
-          <h1>Заявка на проверке</h1>
-          <p>Администратор проверит данные и откроет доступ. Экран обновится сам.</p>
+          <h1>Your application is being checked</h1>
+          <p>The administrator will check your details and open access. This screen updates by itself.</p>
           <div class="box">
             <div class="line">
-              <span>Кто</span>
+              <span>Who</span>
               <b>${esc(a.name)}</b>
             </div>
             <div class="line">
-              <span>Телефон</span>
+              <span>Phone</span>
               <b>${esc(a.phone)}</b>
             </div>
           </div>
-          ${Store.pushIs() ? '<p class="ok">Сообщим, когда придёт ответ.</p>' : `<button class="btn" data-a="push">${ico('bell')}<span>Сообщить, когда примут</span></button>`}
-          <button class="btn lite" data-a="scr" data-v="login">Уже есть доступ</button>
+          ${Store.pushIs() ? '<p class="ok">We will tell you when there is an answer.</p>' : `<button class="btn" data-a="push">${ico('bell')}<span>Tell me when I am approved</span></button>`}
+          <button class="btn lite" data-a="scr" data-v="login">I already have access</button>
         </div>
       `,
     );
@@ -58,8 +65,8 @@ const gate = () => {
           <div class="pic">${PH.scene(APP[2])}</div>
           <h1>${PITCH[R][0]}</h1>
           <p>${PITCH[R][1]}</p>
-          <button class="btn hot wide" data-a="scr" data-v="join">Хочу работать</button>
-          <button class="btn lite wide" data-a="scr" data-v="login">Войти</button>${install()}
+          <button class="btn hot wide" data-a="scr" data-v="join">I want to work</button>
+          <button class="btn lite wide" data-a="scr" data-v="login">Sign in</button>${install()}
         </div>
       `,
     );
@@ -72,20 +79,20 @@ const gate = () => {
         <div class="pic">${PH.scene(APP[2])}</div>
         ${
           a?.status === 'approved'
-            ? '<h1>Вас приняли!</h1><p>Введите PIN, который придумали в заявке.</p>'
+            ? '<h1>You are approved!</h1><p>Enter the PIN you chose in the application.</p>'
             : a?.status === 'rejected'
               ? markup`
-          <h1>Заявку отклонили</h1>
-          <p>${esc(a.why) || 'Причину можно узнать у администратора.'}</p>
-          <button class="btn hot wide" data-a="scr" data-v="join">Отправить снова</button>
+          <h1>Application declined</h1>
+          <p>${esc(a.why) || 'Ask the administrator for the reason.'}</p>
+          <button class="btn hot wide" data-a="scr" data-v="join">Send again</button>
         `
-              : '<h1>Вход</h1>'
+              : '<h1>Sign in</h1>'
         }
         <form class="stack-v">
-          ${inp('lphone', 'Телефон', { type: 'tel', ph: '+380', attr: 'inputmode="tel" autocomplete="tel"' })}${pinf('pin', 'PIN, 6 цифр')}
-          <button class="btn ${a?.status === 'rejected' ? '' : 'hot'} wide" type="submit" data-a="login">Войти</button>
+          ${inp('lphone', 'Phone', { type: 'tel', ph: '+49', attr: 'inputmode="tel" autocomplete="tel"' })}${pinf('pin', 'PIN, 6 digits')}
+          <button class="btn ${a?.status === 'rejected' ? '' : 'hot'} wide" type="submit" data-a="login">Sign in</button>
         </form>
-        ${a ? '' : '<button class="btn lite" data-a="scr" data-v="join">Подать заявку</button>'}
+        ${a ? '' : '<button class="btn lite" data-a="scr" data-v="join">Apply</button>'}
       </div>
     `,
   );
@@ -95,59 +102,59 @@ const joinForm = () => {
     firm = !['courier', 'driver'].includes(kind),
     cos = Store.partners().filter(p => p.kind === 'taxi' && !p.demo);
   return shell(
-    'Заявка',
+    'Application',
     [],
     markup`
       <form class="login">
         <button type="button" class="back" data-a="scr" data-v="">${ico('back')}
-          <span>Назад</span>
+          <span>Back</span>
         </button>
         <h1>
-          ${{ courier: 'Стать курьером', driver: 'Стать водителем', taxi: 'Подключить службу такси', restaurant: 'Подключить заведение' }[R] || 'Стать партнёром'}
+          ${{ courier: 'Become a courier', driver: 'Become a driver', taxi: 'Connect a taxi company', restaurant: 'Connect a business' }[R] || 'Become a partner'}
         </h1>
         ${
           KS.length > 1
             ? sel(
                 'akind',
-                'Чем занимаетесь',
+                'What you do',
                 KS.map(k => [
                   k,
                   {
-                    food: 'Ресторан или кафе',
-                    shop: 'Магазин',
-                    auto: 'Автосервис',
-                    home: 'Мастер, ремонт, уборка',
-                    care: 'Услуги и красота',
-                    fun: 'Отдых и развлечения',
+                    food: 'Restaurant or cafe',
+                    shop: 'Shop',
+                    auto: 'Car service',
+                    home: 'Handyman, repairs, cleaning',
+                    care: 'Services and beauty',
+                    fun: 'Leisure and entertainment',
                   }[k],
                 ]),
               )
             : ''
-        }${inp('aname', firm ? 'Название' : 'Имя и фамилия', {
+        }${inp('aname', firm ? 'Name' : 'Full name', {
           attr: firm ? '' : 'autocomplete="name"',
-        })}${inp('aphone', 'Телефон', { type: 'tel', ph: '+380', attr: 'inputmode="tel" autocomplete="tel"' })}
+        })}${inp('aphone', 'Phone', { type: 'tel', ph: '+49', attr: 'inputmode="tel" autocomplete="tel"' })}
         ${
           kind === 'driver'
-            ? markup`${inp('acar', 'Марка и модель', { ph: 'Skoda Octavia' })}
+            ? markup`${inp('acar', 'Make and model', { ph: 'Skoda Octavia' })}
           <div class="two">${inp(
             'acolor',
-            'Цвет',
-          )}${inp('aplate', 'Номер машины', { attr: 'autocapitalize="characters"' })}
+            'Colour',
+          )}${inp('aplate', 'Plate number', { attr: 'autocapitalize="characters"' })}
           </div>
-          ${cos.length ? sel('aco', 'Служба такси', [['', 'Работаю сам'], ...cos.map(c => [c.id, c.name])]) : ''}
+          ${cos.length ? sel('aco', 'Taxi company', [['', 'I work on my own'], ...cos.map(c => [c.id, c.name])]) : ''}
         `
             : kind === 'courier'
               ? sel(
                   'amove',
-                  'На чём доставляете',
-                  ['Велосипед', 'Скутер', 'Самокат', 'Автомобиль', 'Пешком'].map(x => [x, trs(x)]),
+                  'How you deliver',
+                  ['Bicycle', 'Scooter', 'Kick scooter', 'Car', 'On foot'].map(x => [x, trs(x)]),
                 )
-              : inp('aaddr', 'Адрес')
+              : inp('aaddr', 'Address')
         }
-        ${area('aabout', firm ? 'Коротко о вас' : 'Когда можете работать', firm ? 'Что делаете и чем отличаетесь' : 'Например, будни после 17:00')}${pinf('apin', 'Придумайте PIN, 6 цифр')}
-        <p class="sm mute">По телефону и PIN вы будете входить. ${kind === 'driver' ? 'Перед началом работы администратор попросит показать права, техпаспорт и страховку.' : 'Данные увидит только администратор.'}</p>
-        <a class="more" href="/privacy/">Как мы храним данные</a>
-        <button class="btn hot wide" type="submit" data-a="send-app">Отправить заявку</button>
+        ${area('aabout', firm ? 'Briefly about you' : 'When you can work', firm ? 'What you do and what makes you different' : 'For example, weekdays after 17:00')}${pinf('apin', 'Choose a PIN, 6 digits')}
+        <p class="sm mute">You will sign in with your phone number and PIN. ${kind === 'driver' ? 'Before you start, the administrator will ask to see your licence, registration and insurance.' : 'Only the administrator will see this data.'}</p>
+        <a class="more" href="privacy/">How we store data</a>
+        <button class="btn hot wide" type="submit" data-a="send-app">Send request</button>
       </form>
     `,
   );
@@ -159,11 +166,11 @@ Object.assign(acts, {
   },
   push: async () => {
     await Store.pushOn();
-    toast('Уведомления включены');
+    toast('Notifications are on');
   },
   login: async () => {
-    need(String(F.lphone || '').replace(/\D/g, '').length >= 9, 'Проверьте номер телефона', 'lphone');
-    need(/^\d{6}$/.test(F.pin || ''), 'Введите 6 цифр', 'pin');
+    need(String(F.lphone || '').replace(/\D/g, '').length >= 9, 'Check the phone number', 'lphone');
+    need(/^\d{6}$/.test(F.pin || ''), 'Enter 6 digits', 'pin');
     await Store.login({ route: R, phone: F.lphone, pin: F.pin });
     F.pin = '';
     F.scr = '';
@@ -171,13 +178,13 @@ Object.assign(acts, {
     document.activeElement?.blur();
   },
   'send-app': async () => {
-    need(F.aname?.trim(), 'Укажите имя или название', 'aname');
-    need(String(F.aphone || '').replace(/\D/g, '').length >= 9, 'Проверьте номер телефона', 'aphone');
+    need(F.aname?.trim(), 'Enter a name', 'aname');
+    need(String(F.aphone || '').replace(/\D/g, '').length >= 9, 'Check the phone number', 'aphone');
     if (F.akind === 'driver') {
-      need(F.acar?.trim(), 'Укажите машину', 'acar');
-      need(F.aplate?.trim(), 'Укажите номер машины', 'aplate');
+      need(F.acar?.trim(), 'Enter the car', 'acar');
+      need(F.aplate?.trim(), 'Enter the plate number', 'aplate');
     }
-    need(/^\d{6}$/.test(F.apin || ''), 'PIN состоит из 6 цифр', 'apin');
+    need(/^\d{6}$/.test(F.apin || ''), 'The PIN has 6 digits', 'apin');
     await Store.post('apply', {
       kind: F.akind,
       name: F.aname,
@@ -187,14 +194,14 @@ Object.assign(acts, {
       car: F.acar,
       color: F.acolor,
       plate: F.aplate,
-      move: F.akind === 'courier' ? F.amove || 'Велосипед' : '',
+      move: F.akind === 'courier' ? F.amove || 'Bicycle' : '',
       co: F.aco,
       pin: F.apin,
     });
     F.lphone = F.aphone;
     F.apin = '';
     F.scr = '';
-    toast('Заявка отправлена');
+    toast('Application sent');
     scrollTo(0, 0);
   },
   out: async () => {
@@ -207,7 +214,7 @@ Object.assign(acts, {
   mypin: async () => {
     await Store.post('pin', { pin: F.npin || '' });
     F.npin = '';
-    toast('PIN изменён');
+    toast('PIN changed');
   },
   onoff: async () => {
     const p = me();
@@ -215,7 +222,7 @@ Object.assign(acts, {
       await startGeo();
       SC.ding();
     } else {
-      need(!mineNow(p).length, 'Сначала завершите взятые заказы');
+      need(!mineNow(p).length, 'Finish the orders you have taken first');
       stopGeo();
     }
     await Store.write('partners', p.id, { online: !p.online });

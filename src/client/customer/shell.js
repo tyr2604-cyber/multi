@@ -5,7 +5,6 @@ import { Store } from '../core/store.js';
 import { lines, stepper } from './partner.js';
 import * as TK from '../../shared/rules.js';
 import * as PH from '../core/photos.js';
-import * as SC from '../core/vehicles.js';
 import { LANG, LANGS } from '../core/i18n.js';
 import * as UI from '../core/ui.js';
 import { S, acts, esc, ico, money, open } from '../core/ui.js';
@@ -20,36 +19,36 @@ const active = () => Store.orders().filter(o => Store.mine(o) && !TK.closed(o));
 const CATS = {
   food: {
     kinds: ['food', 'shop'],
-    t: 'Еда и продукты',
-    d: 'Доставка, самовывоз или стол в зале',
+    t: 'Food and groceries',
+    d: 'Delivery, pickup or a table',
     bg: '#ffd9d0',
     sc: 'burger',
   },
   auto: {
     kinds: ['auto'],
-    t: 'Авто',
-    d: 'СТО, шины, мойка, топливо, эвакуатор',
+    t: 'Cars',
+    d: 'Garage, tyres, wash, fuel, tow truck',
     bg: '#bfe0ff',
     sc: 'lift',
   },
   leisure: {
     kinds: ['fun'],
-    t: 'Отдых',
-    d: 'Кино, боулинг, вода, баня, мастер-классы и не только',
+    t: 'Leisure',
+    d: 'Cinema, bowling, water, sauna, classes and more',
     bg: '#a9e3ef',
     sc: 'boat',
   },
   services: {
     kinds: ['care'],
-    t: 'Услуги',
-    d: 'Цветы, посылки, красота, питомцы',
+    t: 'Services',
+    d: 'Flowers, parcels, beauty, pets',
     bg: '#ffd6de',
     sc: 'flowers',
   },
   help: {
     kinds: ['home'],
-    t: 'Дом и ремонт',
-    d: 'Сантехник, электрик, мастер, уборка',
+    t: 'Home and repairs',
+    d: 'Plumber, electrician, handyman, cleaning',
     bg: '#ffd9a8',
     sc: 'drill',
   },
@@ -65,15 +64,15 @@ const rate = p => {
     ? markup`
       <b>★ ${(r.reduce((s, x) => s + +x.stars, 0) / r.length).toFixed(1)}</b> <span class="mute">(${r.length})</span>
     `
-    : '<span class="mute">Новый</span>';
+    : '<span class="mute">New</span>';
 };
 
 const shell = (tab, body) => {
   const tabs = [
-    ['client', 'home', 'Город'],
-    ['orders', 'list', 'Заказы'],
-    ['cart', 'bag', 'Корзина'],
-    ['profile', 'user', 'Профиль'],
+    ['client', 'home', 'City'],
+    ['orders', 'list', 'Orders'],
+    ['cart', 'bag', 'Cart'],
+    ['profile', 'user', 'Profile'],
   ];
   const badge = k =>
     k === 'cart' && count()
@@ -85,13 +84,14 @@ const shell = (tab, body) => {
     <header class="top">
       <div class="wrap">
         <button class="logo" data-a="go" data-v="client">
-          <i>
-            <svg viewBox="-62 -68 134 82">${SC.car('#ff4a3d')}</svg>
-          </i>
-          <span>Мульти</span>
+          <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" rx="11" fill="#ffc81f"/>
+            <path d="M9 29V12l11 10 11-10v17" fill="none" stroke="#14213a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+          </svg>
+          <span>MULTI</span>
         </button>
         <nav class="nav">
-          ${[...tabs, ['taxi', '', 'Такси']]
+          ${[...tabs, ['taxi', '', 'Taxi']]
             .map(
               ([r, , t]) => markup`
             <button class="${tab === r ? 'on' : ''}" data-a="go" data-v="${r}">${t}${r === 'cart' && count() ? ` (${count()})` : ''}</button>
@@ -100,8 +100,8 @@ const shell = (tab, body) => {
             .join('')}
         </nav>
         <span class="grow"></span>
-        <button class="round" data-a="lang" aria-label="Сменить язык">${LANGS[LANG]}</button>
-        <button class="round" data-a="go" data-v="light" aria-label="Нет света">${ico('bolt')}</button>
+        <button class="round" data-a="lang" aria-label="Change language">${LANGS[LANG]}</button>
+        <button class="round" data-a="go" data-v="light" aria-label="Saved offline">${ico('bolt')}</button>
       </div>
     </header>
     ${
@@ -110,15 +110,15 @@ const shell = (tab, body) => {
       <div class="wrap">
         <button class="live" data-a="go" data-v="light">${ico('bolt')}
           <span class="grow">
-            <b>Нет интернета</b>
-            <br>Телефоны ресторанов сохранены здесь</span>
+            <b>No internet</b>
+            <br>Restaurant phone numbers are saved here</span>
         </button>
       </div>
     `
         : ''
     }
     <main>${body}</main>
-    <nav class="tabs" aria-label="Разделы">
+    <nav class="tabs" aria-label="Sections">
       ${tabs
         .map(
           ([r, i, t]) => markup`
@@ -135,27 +135,24 @@ const shell = (tab, body) => {
 // Install hints differ for iPhone, Android and computers
 const installHow = () =>
   S.inapp
-    ? 'Откройте эту ссылку в Safari или Chrome: из мессенджера добавить иконку нельзя.'
+    ? 'Open this link in Safari or Chrome: an icon cannot be added from a messenger.'
     : S.os === 'ios'
-      ? 'На iPhone: нажмите «Поделиться», затем «На экран Домой» и «Добавить».'
+      ? 'On iPhone: tap Share, then Add to Home Screen, then Add.'
       : S.os === 'android'
-        ? 'На Android: откройте меню браузера из трёх точек и выберите «Добавить на главный экран».'
-        : 'На компьютере: нажмите значок установки в адресной строке Chrome или Edge. На телефоне откройте эту же ссылку.';
+        ? 'On Android: open the browser menu with three dots and choose Add to Home screen.'
+        : 'On a computer: click the install icon in the address bar of Chrome or Edge. On a phone, open the same link.';
 const installBox = () =>
   S.standalone || Store.ls.get('noinst', 0) || (S.os === 'desktop' && !canInstall())
     ? ''
     : markup`
       <div class="inst">
-        <svg viewBox="-90 -110 180 180" width="60" aria-hidden="true">
-          <rect x="-90" y="-110" width="180" height="180" rx="40" fill="#ffcf1a"/>
-          <g transform="translate(-2 4) scale(1.05)">${SC.car('#ff4a3d')}</g>
-        </svg>
+        <img src="icons/client-192.png" width="60" height="60" alt="">
         <div class="grow">
-          <b>Мульти на экране телефона</b>
+          <b>MULTI on your home screen</b>
           <p class="sm">${installHow()}</p>
         </div>
-        ${canInstall() ? '<button class="btn small" data-a="inst">Установить</button>' : ''}
-        <button class="round" data-a="noinst" aria-label="Скрыть">${ico('x')}</button>
+        ${canInstall() ? '<button class="btn small" data-a="inst">Install</button>' : ''}
+        <button class="round" data-a="noinst" aria-label="Hide">${ico('x')}</button>
       </div>
     `;
 acts.noinst = () => Store.ls.set('noinst', 1);
@@ -169,7 +166,7 @@ const hits = () => {
   return l.length
     ? markup`
       <section class="sec">
-        <h2 style="margin-bottom:14px">Аппетитно прямо сейчас</h2>
+        <h2 style="margin-bottom:14px">Tasty right now</h2>
         <div class="strip" tabindex="0">
           ${l
             .map(
@@ -206,8 +203,8 @@ acts.dish = v =>
         <span class="price">${money(i.price)}</span>
         ${p.closed ? '' : stepper(v, cart.pid === a ? cart.n[b] || 0 : 0)}
       </div>
-      ${cart.pid === a && count() ? '<button class="btn hot wide" data-a="go" data-v="cart">В корзину</button>' : ''}
-      <button class="btn lite" data-a="go" data-v="p-${esc(a)}">Всё меню</button>
+      ${cart.pid === a && count() ? '<button class="btn hot wide" data-a="go" data-v="cart">Add to cart</button>' : ''}
+      <button class="btn lite" data-a="go" data-v="p-${esc(a)}">Full menu</button>
     `;
   });
 

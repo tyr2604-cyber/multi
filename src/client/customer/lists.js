@@ -6,15 +6,15 @@ import { cmpBlock, groups } from './home.js';
 // Lists
 const from = p => {
   const v = (p.items || []).filter(i => !i.hidden).map(i => +i.price);
-  return v.length ? `<span>от</span> ${money(Math.min(...v))}` : '';
+  return v.length ? `<span>from</span> ${money(Math.min(...v))}` : '';
 };
 function card(p) {
   return markup`
     <article class="card" data-k="${esc(p.id)}">
       <button class="open" data-a="go" data-v="p-${esc(p.id)}" aria-label="${esc(p.name)}"></button>
-      <button class="heart ${favs.has(p.id) ? 'on' : ''}" data-a="fav" data-v="${esc(p.id)}" aria-pressed="${favs.has(p.id)}" aria-label="В избранное">${ico('heart')}</button>${pic(
+      <button class="heart ${favs.has(p.id) ? 'on' : ''}" data-a="fav" data-v="${esc(p.id)}" aria-pressed="${favs.has(p.id)}" aria-label="Add to favourites">${ico('heart')}</button>${pic(
         p,
-      )}${p.demo ? '<span class="lab">Пример</span>' : p.top ? '<span class="lab ad">Реклама</span>' : ''}
+      )}${p.demo ? '<span class="lab">Example</span>' : p.top ? '<span class="lab ad">Ad</span>' : ''}
       <div class="in">
         <div class="row sp">
           <h3>${esc(p.name)}</h3>
@@ -25,7 +25,7 @@ function card(p) {
           <span>${p.eta ? esc(p.eta) : esc(p.hours)}</span>
           <b>${from(p)}</b>
         </div>
-        ${p.closed || asleep(p) ? '<span class="tag rejected">Сейчас закрыто</span>' : ''}
+        ${p.closed || asleep(p) ? '<span class="tag rejected">Closed now</span>' : ''}
       </div>
     </article>
   `;
@@ -43,7 +43,7 @@ const cat = key => () => {
       <div class="head" style="background:${c.bg}">
         <div class="wrap">
           <button class="back" data-a="go" data-v="client">${ico('back')}
-            <span>Город</span>
+            <span>City</span>
           </button>
           <h1>${c.t}</h1>
           <p style="margin-top:6px">${c.d}</p>
@@ -51,11 +51,11 @@ const cat = key => () => {
       </div>
       <div class="wrap">
         <div class="chips" style="margin-top:12px">
-          ${key === 'food' ? `<button class="chip" data-a="go" data-v="compare">Сравнить цены</button>` : ''}
-          <button class="chip ${S.group === 'fav' ? 'on' : ''}" data-a="group" data-v="fav">Избранное</button>
+          ${key === 'food' ? `<button class="chip" data-a="go" data-v="compare">Compare prices</button>` : ''}
+          <button class="chip ${S.group === 'fav' ? 'on' : ''}" data-a="group" data-v="fav">Favourites</button>
           ${tags.map(t => `<button class="chip ${S.group === t ? 'on' : ''}" data-a="group" data-v="${esc(t)}">${esc(t)}</button>`).join('')}
         </div>
-        ${l.length ? `<div class="cards">${l.map(card).join('')}</div>` : empty(c.sc, 'Здесь пока пусто', 'Нажмите сердечко на карточке, и заведение появится в избранном.', `<button class="btn" data-a="group" data-v="${esc(S.group)}">Показать все</button>`)}
+        ${l.length ? `<div class="cards">${l.map(card).join('')}</div>` : empty(c.sc, 'Nothing here yet', 'Tap the heart on a card and the place will appear in favourites.', `<button class="btn" data-a="group" data-v="${esc(S.group)}">Show all</button>`)}
       </div>
     `,
   );
@@ -68,15 +68,15 @@ views.compare = () =>
       <div class="head" style="background:#ffcf1a">
         <div class="wrap">
           <button class="back" data-a="go" data-v="food">${ico('back')}
-            <span>Еда и продукты</span>
+            <span>Food and groceries</span>
           </button>
-          <h1>Сравнение цен</h1>
-          <p style="margin-top:6px">Одинаковые блюда в разных ресторанах. Самая низкая цена сверху.</p>
+          <h1>Price comparison</h1>
+          <p style="margin-top:6px">The same dishes in different restaurants. The lowest price is on top.</p>
         </div>
       </div>
       <div class="wrap">
         <div class="cards" style="margin-top:20px">
-          ${groups().map(cmpBlock).join('') || '<p class="mute">Сравнение появится, когда одно блюдо добавят два ресторана.</p>'}
+          ${groups().map(cmpBlock).join('') || '<p class="mute">The comparison appears when two restaurants add the same dish.</p>'}
         </div>
       </div>
     `,

@@ -28,7 +28,7 @@ Object.assign(acts, {
   },
   paydone: async id => {
     await Store.write('orders', id, { paid: true, status: 'done' });
-    toast('Готово, заказ завершён');
+    toast('Done, the order is complete');
   },
   paid: id => Store.write('orders', id, { paid: true }),
   self: id => Store.write('orders', id, { self: true }),
@@ -37,11 +37,11 @@ Object.assign(acts, {
       () =>
         markup`
           <h2>
-            ${find(id)?.status === 'new' ? 'Отклонить заказ?' : 'Отменить заказ?'}
+            ${find(id)?.status === 'new' ? 'Decline the order?' : 'Cancel the order?'}
           </h2>
-          <p>Клиент сразу увидит отказ. Лучше сначала позвонить и предложить замену.</p>
-          <button class="btn hot" data-a="deny2" data-v="${esc(id)}">Да</button>
-          <button class="btn lite" data-a="shut">Нет</button>
+          <p>The customer will see it immediately. It is better to call first and offer a replacement.</p>
+          <button class="btn hot" data-a="deny2" data-v="${esc(id)}">Yes</button>
+          <button class="btn lite" data-a="shut">No</button>
         `,
     ),
   deny2: async id => {
@@ -52,16 +52,16 @@ Object.assign(acts, {
     await Store.write('orders', id, { courier: Store.ses.id });
     F.cur = id;
     scrollTo(0, 0);
-    toast('Заказ ваш');
+    toast('The order is yours');
   },
   drop: id =>
     open(
       () =>
         markup`
-          <h2>Отказаться от заказа?</h2>
-          <p>Его увидят другие. Частые отказы заметит администратор.</p>
-          <button class="btn hot" data-a="drop2" data-v="${esc(id)}">Отказаться</button>
-          <button class="btn lite" data-a="shut">Оставить себе</button>
+          <h2>Give up this order?</h2>
+          <p>Others will see it. The administrator will notice frequent refusals.</p>
+          <button class="btn hot" data-a="drop2" data-v="${esc(id)}">Give up</button>
+          <button class="btn lite" data-a="shut">Keep it</button>
         `,
     ),
   drop2: async id => {
@@ -72,8 +72,8 @@ Object.assign(acts, {
     open(
       () =>
         markup`${UI.receipt(find(id))}
-          <button class="btn" data-a="print" data-v="${esc(id)}">Напечатать</button>
-          <button class="btn lite" data-a="shut">Закрыть</button>
+          <button class="btn" data-a="print" data-v="${esc(id)}">Print</button>
+          <button class="btn lite" data-a="shut">Close</button>
         `,
     ),
   print: id => {
@@ -108,7 +108,7 @@ Object.assign(acts, {
     open(
       () =>
         markup`
-          <h2>${b ? 'Изменить' : 'Новая позиция'}</h2>
+          <h2>${b ? 'Edit' : 'New item'}</h2>
           ${
             F.iphoto
               ? markup`
@@ -119,22 +119,22 @@ Object.assign(acts, {
               : ''
           }
           <label class="f">
-            <span>Фото</span>
+            <span>Photo</span>
             <input type="file" accept="image/*" data-file="item" id="f-file">
-          </label>${inp('iname', 'Название')}
+          </label>${inp('iname', 'Name')}
           <div class="two">
-            ${inp('iprice', 'Цена, ₴', {
+            ${inp('iprice', 'Price, €', {
               type: 'number',
-              attr: 'min="0" step="1" inputmode="numeric"',
-            })}${p.kind === 'food' ? inp('icat', 'Раздел меню', { ph: 'Супы, Пицца' }) : inp('iunit', 'За что цена', { ph: 'чел, шт, ч' })}
+              attr: 'min="0" step="0.01" inputmode="decimal"',
+            })}${p.kind === 'food' ? inp('icat', 'Menu section', { ph: 'Soups, Pizza' }) : inp('iunit', 'Price per', { ph: 'person, piece, hour' })}
           </div>${area(
             'idesc',
-            'Описание',
-            'Состав, вес, что входит',
-          )}${p.kind === 'food' ? inp('igroup', 'Группа для сравнения цен', { ph: 'Борщ, Маргарита' }) : ''}
-          <button class="btn hot wide" data-a="save-item" data-v="${esc(v)}">Сохранить</button>
-          ${b ? `<button class="btn lite" data-a="del-item" data-v="${esc(v)}">Удалить</button>` : ''}
-          <button class="btn lite" data-a="shut">Закрыть</button>
+            'Description',
+            'Ingredients, weight, what is included',
+          )}${p.kind === 'food' ? inp('igroup', 'Price comparison group', { ph: 'Soup, Margherita' }) : ''}
+          <button class="btn hot wide" data-a="save-item" data-v="${esc(v)}">Save</button>
+          ${b ? `<button class="btn lite" data-a="del-item" data-v="${esc(v)}">Delete</button>` : ''}
+          <button class="btn lite" data-a="shut">Close</button>
         `,
     );
   },
@@ -146,15 +146,15 @@ Object.assign(acts, {
     const [a, b] = v.split('/'),
       p = Store.partner(a),
       l = p.items || [];
-    need(F.iname.trim(), 'Укажите название', 'iname');
-    need(+F.iprice > 0 && +F.iprice < 1e6, 'Укажите цену числом', 'iprice');
+    need(F.iname.trim(), 'Enter a name', 'iname');
+    need(+F.iprice > 0 && +F.iprice < 1e6, 'Enter the price as a number', 'iprice');
     const i = {
       ...(l.find(x => x.id === b) || {
         id: 'i' + Date.now().toString(36),
         art: ['food', 'shop'].includes(p.kind) ? 'plate' : '',
       }),
       name: F.iname.trim().slice(0, 80),
-      price: Math.round(+F.iprice),
+      price: TK.cents(+F.iprice),
       desc: (F.idesc || '').slice(0, 300),
       group: (F.igroup || '').trim(),
       cat: (F.icat || '').trim().slice(0, 40),
@@ -163,7 +163,7 @@ Object.assign(acts, {
     };
     await saveItems(p, b ? l.map(x => (x.id === b ? i : x)) : [...l, i]);
     S.sheet = null;
-    toast('Сохранено, клиенты уже видят');
+    toast('Saved, customers can already see it');
   },
   'del-item': async v => {
     const [a, b] = v.split('/'),
@@ -173,12 +173,12 @@ Object.assign(acts, {
       p.items.filter(x => x.id !== b),
     );
     S.sheet = null;
-    toast('Удалено');
+    toast('Deleted');
   },
   'save-p': async id => {
     const p = Store.partner(id),
       d = {};
-    need(String(F.p_name).trim(), 'Укажите название', 'p_name');
+    need(String(F.p_name).trim(), 'Enter a name', 'p_name');
     PK.forEach(k => {
       if (k === 'rate' || (k === 'phone' && R !== 'admin')) return;
       const v = F['p_' + k];
@@ -186,23 +186,23 @@ Object.assign(acts, {
         d[k] = NUM.includes(k) ? Math.max(0, +v || 0) : String(v).trim().slice(0, 300);
     });
     if (Object.keys(d).length) await Store.write('partners', id, d);
-    toast('Сохранено');
+    toast('Saved');
   },
   shop: id => Store.write('partners', id, { closed: !Store.partner(id).closed }),
   loc: id =>
-    Maps.choose('Где вы находитесь', Store.partner(id).loc, async p => {
+    Maps.choose('Where are you located', Store.partner(id).loc, async p => {
       await Store.write('partners', id, { loc: p, ...(Store.partner(id).addr ? {} : { addr: p.text }) });
       F._p = '';
     }),
   'light-save': async id => {
     const l = String(F.p_light || '')
       .split('\n')
-      .map(s => s.match(/^(.+?)[\s:–-]+(\d+)\D*$/))
+      .map(s => s.match(/^(.+?)[\s:–-]+(\d+(?:[.,]\d{1,2})?)\D*$/))
       .filter(Boolean)
-      .map(m => [m[1].trim(), +m[2]]);
-    need(l.length, 'Напишите блюдо и цену, например: Борщ - 125', 'p_light');
+      .map(m => [m[1].trim(), +m[2].replace(',', '.')]);
+    need(l.length, 'Write a dish and a price, for example: Soup - 6.50', 'p_light');
     await Store.write('partners', id, { light: l });
-    toast('Сохранено для режима «Нет света»');
+    toast('Saved for offline use');
   },
   lang: nextLang,
 });

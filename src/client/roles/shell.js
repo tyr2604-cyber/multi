@@ -12,12 +12,12 @@ const R = Store.ROLE,
   find = id => Store.orders().find(o => o.id === id),
   me = () => Store.ses && Store.partner(Store.ses.id);
 const APP = {
-  courier: ['Мульти Курьер', 'scooter', 'parcel'],
-  driver: ['Мульти Водитель', 'car', 'taxi'],
-  restaurant: ['Мульти Ресторан', 'pot', 'pizza'],
-  taxi: ['Мульти Такси', 'car', 'taxi'],
-  partner: ['Мульти Партнёр', 'tool', 'lift'],
-  admin: ['Мульти Админ', 'gear', 'quest'],
+  courier: ['MULTI Courier', 'scooter', 'parcel'],
+  driver: ['MULTI Driver', 'car', 'taxi'],
+  restaurant: ['MULTI Restaurant', 'pot', 'pizza'],
+  taxi: ['MULTI Taxi', 'car', 'taxi'],
+  partner: ['MULTI Partner', 'tool', 'lift'],
+  admin: ['MULTI Admin', 'gear', 'quest'],
 }[R];
 const digits = p => String(p || '').replace(/[^+\d]/g, ''),
   day0 = () => new Date().setHours(0, 0, 0, 0);
@@ -31,7 +31,7 @@ const pinf = (k, label) =>
 // Frame: tabs at the bottom on a phone, on the left on a tablet or computer
 const shell = (title, tabs, body, right = '') => {
   if (!tabs.length)
-    right = `<button class="btn lite small" data-a="lang" aria-label="Сменить язык">${LANGS[LANG]}</button>`;
+    right = `<button class="btn lite small" data-a="lang" aria-label="Change language">${LANGS[LANG]}</button>`;
   const t = S.tab || tabs[0]?.[0];
   return markup`
     <div class="wk ${tabs.length ? '' : 'solo'}">
@@ -44,7 +44,7 @@ const shell = (title, tabs, body, right = '') => {
       ${
         tabs.length
           ? markup`
-        <nav class="wtabs" aria-label="Разделы">
+        <nav class="wtabs" aria-label="Sections">
           ${tabs
             .map(
               ([k, i, n, c]) => markup`
@@ -70,13 +70,13 @@ const install = () =>
     ? ''
     : markup`
       <div class="box">
-        <h3>Поставьте иконку на экран</h3>
+        <h3>Put the icon on your screen</h3>
         ${
           canInstall()
-            ? '<button class="btn lite" data-a="inst">Установить приложение</button>'
+            ? '<button class="btn lite" data-a="inst">Install the app</button>'
             : markup`
           <p class="mute">
-            ${S.inapp ? 'Откройте эту ссылку в Safari или Chrome: из мессенджера добавить иконку нельзя.' : S.os === 'ios' ? 'На iPhone: нажмите «Поделиться», затем «На экран Домой» и «Добавить».' : S.os === 'android' ? 'На Android: откройте меню браузера из трёх точек и выберите «Добавить на главный экран».' : 'На компьютере: нажмите значок установки в адресной строке Chrome или Edge. На телефоне откройте эту же ссылку.'}
+            ${S.inapp ? 'Open this link in Safari or Chrome: an icon cannot be added from a messenger.' : S.os === 'ios' ? 'On iPhone: tap Share, then Add to Home Screen, then Add.' : S.os === 'android' ? 'On Android: open the browser menu with three dots and choose Add to Home screen.' : 'On a computer: click the install icon in the address bar of Chrome or Edge. On a phone, open the same link.'}
           </p>
         `
         }
@@ -85,8 +85,8 @@ const install = () =>
 const pinBox = () =>
   markup`
     <div class="box">
-      <h3>Сменить PIN</h3>${pinf('npin', 'Новый PIN, 6 цифр')}
-      <button class="btn lite" data-a="mypin">Сменить</button>
+      <h3>Change PIN</h3>${pinf('npin', 'New PIN, 6 digits')}
+      <button class="btn lite" data-a="mypin">Change</button>
     </div>
   `;
 const notif = () =>
@@ -94,10 +94,10 @@ const notif = () =>
     ? ''
     : markup`
       <div class="box">
-        <h3>Уведомления</h3>
-        <p class="mute">Приходят, даже когда приложение закрыто.</p>
+        <h3>Notifications</h3>
+        <p class="mute">They arrive even when the app is closed.</p>
         <button class="btn lite" data-a="push">${ico('bell')}
-          <span>Включить</span>
+          <span>Turn on</span>
         </button>
       </div>
     `;

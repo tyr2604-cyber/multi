@@ -1,15 +1,20 @@
 /* Rules shared by the browser and the server: prices, statuses and commissions use one set of formulas. */
 // Partner kinds and the app each of them works in
 const KINDS = {
-  food: { one: 'Ресторан', many: 'Рестораны', route: 'restaurant', title: 'Кабинет ресторана' },
-  shop: { one: 'Магазин', many: 'Магазины', route: 'restaurant', title: 'Кабинет магазина' },
-  courier: { one: 'Курьер', many: 'Курьеры', route: 'courier', title: 'Приложение курьера' },
-  driver: { one: 'Водитель', many: 'Водители', route: 'driver', title: 'Приложение водителя' },
-  taxi: { one: 'Служба такси', many: 'Службы такси', route: 'taxi-company', title: 'Кабинет службы такси' },
-  auto: { one: 'Автосервис', many: 'Автосервисы', route: 'service', title: 'Кабинет автосервиса' },
-  fun: { one: 'Отдых', many: 'Развлечения', route: 'organizer', title: 'Кабинет организатора' },
-  care: { one: 'Услуги', many: 'Услуги', route: 'helper', title: 'Кабинет услуг' },
-  home: { one: 'Мастер', many: 'Мастера', route: 'master', title: 'Кабинет мастера' },
+  food: { one: 'Restaurant', many: 'Restaurants', route: 'restaurant', title: 'Restaurant workspace' },
+  shop: { one: 'Shop', many: 'Shops', route: 'restaurant', title: 'Shop workspace' },
+  courier: { one: 'Courier', many: 'Couriers', route: 'courier', title: 'Courier app' },
+  driver: { one: 'Driver', many: 'Drivers', route: 'driver', title: 'Driver app' },
+  taxi: {
+    one: 'Taxi company',
+    many: 'Taxi companies',
+    route: 'taxi-company',
+    title: 'Taxi company workspace',
+  },
+  auto: { one: 'Car service', many: 'Car services', route: 'service', title: 'Car service workspace' },
+  fun: { one: 'Leisure', many: 'Entertainment', route: 'organizer', title: 'Organiser workspace' },
+  care: { one: 'Services', many: 'Services', route: 'helper', title: 'Services workspace' },
+  home: { one: 'Handyman', many: 'Handymen', route: 'master', title: 'Handyman workspace' },
 };
 const ROUTE_KINDS = {
   restaurant: ['food', 'shop'],
@@ -29,55 +34,55 @@ const FLOW = {
   call: ['new', 'accepted', 'onway', 'working', 'done'],
 };
 const STATUS = {
-  new: 'Ждёт подтверждения',
-  accepted: 'Подтверждён',
-  cooking: 'Готовится',
-  ready: 'Готов',
-  onway: 'В пути',
-  arrived: 'Машина подъехала',
-  riding: 'Едем',
-  working: 'Выполняется',
-  done: 'Завершён',
-  rejected: 'Отклонён',
-  cancelled: 'Отменён',
+  new: 'Awaiting confirmation',
+  accepted: 'Confirmed',
+  cooking: 'Being prepared',
+  ready: 'Ready',
+  onway: 'On the way',
+  arrived: 'The car has arrived',
+  riding: 'On the road',
+  working: 'In progress',
+  done: 'Completed',
+  rejected: 'Declined',
+  cancelled: 'Cancelled',
 };
 // Label of the button that moves an order into this status
 const NEXT = {
-  accepted: 'Принять',
-  cooking: 'Принять',
-  ready: 'Готово',
-  onway: 'Выезжаю',
-  arrived: 'Я на месте',
-  riding: 'Поехали',
-  working: 'Начать работу',
-  done: 'Завершить',
+  accepted: 'Accept',
+  cooking: 'Accept',
+  ready: 'Ready',
+  onway: 'On my way',
+  arrived: 'I have arrived',
+  riding: "Let's go",
+  working: 'Start work',
+  done: 'Finish',
 };
 const MODE = {
-  delivery: 'Доставка',
-  pickup: 'Самовывоз',
-  table: 'Стол',
-  ride: 'Поездка',
-  visit: 'Запись',
-  call: 'Выезд',
+  delivery: 'Delivery',
+  pickup: 'Pickup',
+  table: 'Table',
+  ride: 'Ride',
+  visit: 'Booking',
+  call: 'Home visit',
 };
-const PAY = { cash: 'Наличными', transfer: 'Переводом на карту' };
+const PAY = { cash: 'Cash', transfer: 'Bank transfer' };
 
 // Points of an imaginary town; example businesses are placed around the real centre with them
 const PLACES = [
-  ['Рыночная площадь', 200, 120],
-  ['Старый парк', 90, 60],
-  ['Набережная', 330, 60],
-  ['Больница', 90, 180],
-  ['Улица Мира', 200, 200],
-  ['Садовая', 140, 120],
-  ['Школа №2', 260, 160],
-  ['Центральный проспект', 260, 120],
-  ['Автовокзал', 330, 200],
-  ['Завод', 60, 240],
-  ['Лодочная станция', 370, 120],
-  ['Объездная', 370, 260],
+  ['Market Square', 200, 120],
+  ['Old Park', 90, 60],
+  ['Riverside', 330, 60],
+  ['Hospital', 90, 180],
+  ['Main Street', 200, 200],
+  ['Garden Lane', 140, 120],
+  ['Primary School', 260, 160],
+  ['Castle Street', 260, 120],
+  ['Bus station', 330, 200],
+  ['Industrial Estate', 60, 240],
+  ['Boat Rental', 370, 120],
+  ['Ring road', 370, 260],
 ].map(([name, x, y]) => ({ name, x, y }));
-const CLASSES = { eco: ['Эконом', 1], comf: ['Комфорт', 1.3], van: ['Минивэн', 1.6] };
+const CLASSES = { eco: ['Economy', 1], comf: ['Comfort', 1.3], van: ['Minivan', 1.6] };
 // Approximate road distance: straight line × 1.3
 const hav = (a, b) => {
   const r = Math.PI / 180,
@@ -87,7 +92,8 @@ const hav = (a, b) => {
   return 12742 * Math.asin(Math.sqrt(h));
 };
 const dist = (a, b) => Math.max(1, Math.round(hav(a, b) * 13) / 10);
-const ridePrice = (p, km, c) => Math.round(((+p.base + p.km * km) * CLASSES[c][1]) / 5) * 5;
+// Fares are rounded to ten cents
+const ridePrice = (p, km, c) => Math.round((+p.base + p.km * km) * CLASSES[c][1] * 10) / 10;
 // A partner's own location or, for examples, a point near the town centre
 const locOf = (p, c) =>
   p.loc ||
@@ -98,6 +104,9 @@ const locOf = (p, c) =>
       }
     : null);
 
+// Sums of decimal prices are rounded to whole cents, 0.1 + 0.2 stays 0.3
+const cents = amount => Math.round(amount * 100) / 100;
+
 // Delivery is free from the `freeFrom` total when the partner sets one
 const fee = (p, sum) => (+p.freeFrom > 0 && sum >= +p.freeFrom ? 0 : +p.fee || 0);
 // Totals are computed only here; the server never trusts a price from the phone
@@ -107,10 +116,10 @@ function total(partner, o) {
   let sum = 0;
   for (const l of o.items || []) {
     const i = list.find(x => x.id === l.id && !x.hidden);
-    if (!i) throw Error('Позиция недоступна');
+    if (!i) throw Error('This item is unavailable');
     sum += i.price * l.n;
   }
-  return sum + (o.mode === 'delivery' ? fee(partner, sum) : 0);
+  return cents(sum + (o.mode === 'delivery' ? fee(partner, sum) : 0));
 }
 // Who moves the order forward
 function mover(o) {
@@ -127,8 +136,10 @@ function mover(o) {
 }
 // What the commission is charged on and who owes it: the driver for a ride, the partner otherwise. Delivery is exempt
 const base = o =>
-  o.total - (o.mode === 'delivery' ? o.total - (o.items || []).reduce((s, i) => s + i.price * i.n, 0) : 0);
+  o.mode === 'delivery' ? cents((o.items || []).reduce((s, i) => s + i.price * i.n, 0)) : o.total;
 const payer = o => (o.mode === 'ride' ? o.courier : o.pid);
+// Notifications are written on the server, where the reader's language is unknown
+const euro = amount => `€${amount.toFixed(2)}`;
 const tel9 = s =>
   String(s || '')
     .replace(/\D/g, '')
@@ -143,7 +154,7 @@ const openAt = (hours, minute) => {
   return from < to ? minute >= from && minute < to : minute >= from || minute < to;
 };
 const CITY_CLOCK = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Europe/Kyiv',
+  timeZone: 'Europe/Berlin',
   hour: '2-digit',
   minute: '2-digit',
 });
@@ -163,9 +174,11 @@ export {
   ROUTE_KINDS,
   STATUS,
   base,
+  cents,
   cityMinute,
   closed,
   dist,
+  euro,
   fee,
   hav,
   locOf,

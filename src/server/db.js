@@ -56,7 +56,7 @@ const DBX = db => ({
       id,
       _rev,
     ).run();
-    if (!r.meta.changes) throw E(409, 'Заказ только что изменил кто-то другой. Посмотрите ещё раз.');
+    if (!r.meta.changes) throw E(409, 'Someone has just changed this order. Take another look.');
   },
   bump: () => db.prepare("UPDATE meta SET v=v+1 WHERE k='ver'").run(),
   async meta(k) {
@@ -82,7 +82,7 @@ async function limit(D, key, max, ms, msg) {
       D.q('SELECT COUNT(*) n FROM hits WHERE k=? AND t>?', key, now - ms),
     ]);
   if (Math.random() < 0.02) await D.q('DELETE FROM hits WHERE t<?', now - DAY).run();
-  if (r[1].results[0].n > max) throw E(429, msg || 'Слишком много попыток. Подождите 15 минут.');
+  if (r[1].results[0].n > max) throw E(429, msg || 'Too many attempts. Wait 15 minutes.');
 }
 
 export { DBX, limit, prepareSchema };

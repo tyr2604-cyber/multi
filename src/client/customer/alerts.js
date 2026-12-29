@@ -13,7 +13,7 @@ if (!Store.ROLE)
       .filter(Store.mine)
       .forEach(o => {
         if (was[o.id] && was[o.id] !== o.status && !['new', 'cancelled'].includes(o.status)) {
-          const m = `№ ${o.num}: ${trs(TK.STATUS[o.status])}`;
+          const m = `No. ${o.num}: ${trs(TK.STATUS[o.status])}`;
           toast(m);
           SC.ding();
         }

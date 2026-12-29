@@ -19,7 +19,8 @@ async function state(D, me, cid) {
         orders[id] ??= f ? f(x) : x;
       }
     };
-  if (cid) add(await D.docs("col='orders' AND b=? ORDER BY ts DESC LIMIT 60", cid));
+  // A work app shows only work: a courier may order dinner from the same phone
+  if (cid && !me) add(await D.docs("col='orders' AND b=? ORDER BY ts DESC LIMIT 60", cid));
   if (who === 'admin') add(await D.docs("col='orders' AND ts>? ORDER BY ts DESC LIMIT 500", since));
   else if (k === 'courier' || k === 'driver') {
     add(await D.docs("col='orders' AND c=? AND ts>? ORDER BY ts DESC LIMIT 300", who, since));

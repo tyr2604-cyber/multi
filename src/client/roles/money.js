@@ -38,9 +38,9 @@ const moneyTab = p => {
     }),
     mx = Math.max(1, ...days.map(d => d[1]));
   return markup`${kpi([
-    [sum(o => at(o) > day0()), 'сегодня'],
-    [sum(o => at(o) > day0() - 6 * D), 'за 7 дней'],
-    [l.length, 'заказов за 60 дней'],
+    [sum(o => at(o) > day0()), 'today'],
+    [sum(o => at(o) > day0() - 6 * D), 'in 7 days'],
+    [l.length, 'orders in 60 days'],
   ])}
     <div class="days">
       ${days.map(([d, v]) => `<div><i style="height:${Math.max(2, (v / mx) * 100)}%"></i><span>${d}</span></div>`).join('')}
@@ -50,7 +50,7 @@ const moneyTab = p => {
         ? markup`
       <div class="box">
         <div class="line">
-          <span>Передать ресторанам из сегодняшних наличных</span>
+          <span>To hand to restaurants from today's cash</span>
           <b class="price">${money(hand)}</b>
         </div>
       </div>
@@ -61,16 +61,16 @@ const moneyTab = p => {
       <div class="box">
         <div class="line">
           <span>
-            <span>Комиссия сервиса</span> ${rate}%</span>
+            <span>Service commission</span> ${rate}%</span>
           <b class="price">${money(owe)}</b>
         </div>
         <p class="sm mute">
-          ${p.settled ? `<span>Последний расчёт</span> ${UI.when(p.settled)}` : 'Расчётов ещё не было.'}
+          ${p.settled ? `<span>Last settlement</span> ${UI.when(p.settled)}` : 'No settlements yet.'}
         </p>
       </div>
     `
     }
-    <h2 class="sh">История</h2>
+    <h2 class="sh">History</h2>
     <div class="list">
       ${
         l
@@ -80,7 +80,7 @@ const moneyTab = p => {
               markup`
         <div class="line box">
           <span>
-            <b>№ ${esc(o.num)}</b>, ${UI.when(at(o))}
+            <b>No. ${esc(o.num)}</b>, ${UI.when(at(o))}
             <br>
             <span class="mute sm">
               ${o.mode === 'ride' ? esc(o.ride.to.text) : esc(R === 'courier' ? o.pname : o.name)}
@@ -90,7 +90,7 @@ const moneyTab = p => {
         </div>
       `,
           )
-          .join('') || '<p class="mute">Здесь появятся завершённые заказы.</p>'
+          .join('') || '<p class="mute">Completed orders will appear here.</p>'
       }
     </div>
   `;

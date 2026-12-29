@@ -1,43 +1,48 @@
-/* Interface language. Screens are written in Russian and translated node by node after each render. */
-import { uk } from '../i18n/uk.js';
-import { en } from '../i18n/en.js';
+/* Interface language. Screens are written in English and translated node by node after each render. */
+import { interfaceDe } from '../i18n/de.js';
+import { catalogueDe } from '../i18n/de-catalogue.js';
 import { Store } from './store.js';
 
-const DICT = { uk, en };
-const COMPOUND = {
-  uk: {
-    'Сейчас на линии: ': 'Зараз на лінії: ',
-    'Завершённые сегодня (': 'Завершені сьогодні (',
-    'Новый заказ № ': 'Нове замовлення № ',
-    'Нашли: ': 'Знайшли: ',
-  },
-  en: {
-    'Сейчас на линии: ': 'Online now: ',
-    'Завершённые сегодня (': 'Finished today (',
-    'Новый заказ № ': 'New order No. ',
-    'Нашли: ': 'Found: ',
+const LANGS = { de: 'DE', en: 'EN' };
+const LOCALE = { de: 'de-DE', en: 'en-IE' };
+const DICT = { de: { ...catalogueDe, ...interfaceDe } };
+// Phrases that end with a number or a name
+const PREFIXES = {
+  de: {
+    'Online now: ': 'Jetzt online: ',
+    'Finished today (': 'Heute abgeschlossen (',
+    'New order No. ': 'Neue Bestellung Nr. ',
+    'New ride No. ': 'Neue Fahrt Nr. ',
+    'New application: ': 'Neue Bewerbung: ',
+    'Courier needed: ': 'Kurier gesucht: ',
+    'Found: ': 'Gefunden: ',
+    'Invalid field: ': 'Ungültiges Feld: ',
+    'Check the number: ': 'Prüfen Sie die Zahl: ',
+    'Table ': 'Tisch ',
+    'Rating ': 'Bewertung ',
+    'Due ': 'Offen ',
   },
 };
-const MINUTES = { uk: 'хв', en: 'min' };
-const LANGS = { uk: 'УКР', ru: 'РУС', en: 'ENG' };
-const LOCALE = { uk: 'uk-UA', ru: 'ru-RU', en: 'en-GB' };
 
-// First visit: the phone's own language. Anyone without Ukrainian or Russian gets English
-const guess = () => {
-  const wanted = navigator.languages.map(l => l.slice(0, 2));
-  return wanted.find(l => Object.hasOwn(LANGS, l)) || (wanted.length ? 'en' : 'uk');
-};
+// First visit: the phone's own language. Everyone without German gets English
+const guess = () => (navigator.languages.some(l => l.startsWith('de')) ? 'de' : 'en');
 let LANG = Store.ls.get('lang', '');
 if (!Object.hasOwn(LANGS, LANG)) LANG = guess();
 
-const setLang = l => {
-  LANG = l;
-  Store.ls.set('lang', l);
-};
 const nextLang = () => {
   const all = Object.keys(LANGS);
-  setLang(all[(all.indexOf(LANG) + 1) % all.length]);
+  LANG = all[(all.indexOf(LANG) + 1) % all.length];
+  Store.ls.set('lang', LANG);
 };
+
+const euros = Object.fromEntries(
+  Object.entries(LOCALE).map(([lang, locale]) => [
+    lang,
+    new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }),
+  ]),
+);
+const euro = amount => euros[LANG].format(+amount || 0);
+const decimal = value => (+value || 0).toLocaleString(LOCALE[LANG]);
 
 // Translates a phrase, keeping surrounding whitespace, closing punctuation and order numbers
 const trs = source => {
@@ -46,10 +51,10 @@ const trs = source => {
   const text = String(source).trim();
   const own = k => Object.hasOwn(dict, k);
   if (own(text)) return String(source).replace(text, () => dict[text]);
-  for (const [from, to] of Object.entries(COMPOUND[LANG]))
+  for (const [from, to] of Object.entries(PREFIXES[LANG]))
     if (text.startsWith(from)) return to + trs(text.slice(from.length));
-  const numbered = text.match(/^(№ \d+: )(.+)$/);
-  if (numbered) return numbered[1] + trs(numbered[2]);
+  const numbered = text.match(/^No\. (\d+)(: )?(.*)$/);
+  if (numbered) return `Nr. ${numbered[1]}${numbered[2] || ''}${trs(numbered[3])}`;
   const ended = text.match(/^([\s\S]*?)([.,:]+)$/);
   if (ended && own(ended[1])) return String(source).replace(text, () => dict[ended[1]] + ended[2]);
   return source;
@@ -60,9 +65,7 @@ const tr = root => {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let node;
   while ((node = walker.nextNode())) {
-    const value = trs(node.data)
-      .replace(/(\d) мин(?![а-яё])/g, `$1 ${MINUTES[LANG]}`)
-      .replace(/(\d) км(?![а-яё])/g, LANG === 'en' ? '$1 km' : '$1 км');
+    const value = trs(node.data).replace(/(\d) min\b/g, '$1 Min');
     if (value !== node.data) node.data = value;
   }
   for (const el of root.querySelectorAll('[placeholder],[aria-label]'))
@@ -73,4 +76,4 @@ const tr = root => {
     }
 };
 
-export { LANG, LANGS, LOCALE, nextLang, tr, trs };
+export { LANG, LANGS, LOCALE, decimal, euro, nextLang, tr, trs };

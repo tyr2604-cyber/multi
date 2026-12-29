@@ -4,7 +4,7 @@ import { markup } from './markup.js';
 import { Store } from './store.js';
 import * as PH from './photos.js';
 import * as SC from './sound.js';
-import { LANG, tr, trs } from './i18n.js';
+import { LANG, decimal, euro, tr, trs } from './i18n.js';
 import * as TK from '../../shared/rules.js';
 
 const hooks = { after: null }; // called once after every repaint
@@ -36,7 +36,7 @@ const I = {
   table: 'M3 9h18M6 9v10M18 9v10M9 5h6',
 };
 const ico = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
-const money = n => `<span class="num">${Math.round(+n || 0).toLocaleString('ru-RU')} ₴</span>`;
+const money = n => `<span class="num">${euro(n)}</span>`;
 const pad = n => String(n).padStart(2, '0');
 const today = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const time = t => {
@@ -111,7 +111,7 @@ const seg = (k, opts) =>
   `;
 const tel = p =>
   p ? `<a class="phone" href="tel:${esc(String(p).replace(/[^+\d]/g, ''))}">${esc(p)}</a>` : '';
-const phoneOr = p => (p.phone ? tel(p.phone) : '<span class="mute">Телефон скоро появится</span>');
+const phoneOr = p => (p.phone ? tel(p.phone) : '<span class="mute">Phone number coming soon</span>');
 const empty = (scene, t, d, btn = '') =>
   markup`
     <div class="empty">
@@ -189,9 +189,9 @@ function render() {
     console.error(e);
     html = empty(
       'plumb',
-      'Экран не открылся',
-      'Обновите страницу или вернитесь на главную.',
-      `<button class="btn" data-a="go" data-v="client">На главную</button>`,
+      'The screen did not open',
+      'Refresh the page or go back to the main screen.',
+      `<button class="btn" data-a="go" data-v="client">Main screen</button>`,
     );
   }
   t.innerHTML =
@@ -221,7 +221,7 @@ const draw = () => {
 };
 const go = r => {
   if (Store.ROLE) {
-    location.href = '/' + (r === 'client' ? '' : '#' + r);
+    location.href = r === 'client' ? './' : './#' + r;
     return;
   }
   S.sheet = null;
@@ -279,7 +279,7 @@ document.addEventListener('click', async e => {
     await f(el.dataset.v, el);
   } catch (x) {
     if (!x.user) console.error(x);
-    toast(x.user ? x.message : 'Что-то пошло не так, попробуйте ещё раз', true);
+    toast(x.user ? x.message : 'Something went wrong, please try again', true);
     if (x.field) document.getElementById('f-' + x.field)?.focus();
   }
   lock = false;
@@ -302,11 +302,11 @@ document.addEventListener('change', async e => {
   const k = e.target.dataset?.file;
   if (!k || !e.target.files[0]) return;
   try {
-    toast('Загружаем фото…');
+    toast('Uploading the photo…');
     await acts['file-' + k](await Store.upload(e.target.files[0]), e.target);
-    toast('Фото сохранено');
+    toast('Photo saved');
   } catch (x) {
-    toast(x.user ? x.message : 'Фото не загрузилось', true);
+    toast(x.user ? x.message : 'The photo did not upload', true);
   }
   draw();
 });
@@ -373,7 +373,7 @@ const items = o =>
   o.mode === 'ride'
     ? markup`
       <p>
-        <b>${esc(o.ride.from.text) || 'Точка на карте'}</b> → <b>${esc(o.ride.to.text) || 'Точка на карте'}</b>, ${String(o.km).replace('.', ',')} км, <span>${(TK.CLASSES[o.ride.cls] || [''])[0]}</span>
+        <b>${esc(o.ride.from.text) || 'Point on the map'}</b> → <b>${esc(o.ride.to.text) || 'Point on the map'}</b>, ${decimal(o.km)} km, <span>${(TK.CLASSES[o.ride.cls] || [''])[0]}</span>
       </p>
     `
     : (o.items || []).length
@@ -382,41 +382,38 @@ const items = o =>
 const ticket = o =>
   markup`
     <div class="ticket">
-      <h4>Мульти</h4>
+      <h4>MULTI</h4>
       <p style="text-align:center">${esc(o.pname)}</p>
       <hr>
       <div>
-        <span>Заказ</span>
-        <b>№ ${esc(o.num)}</b>
+        <span>Order</span>
+        <b>No. ${esc(o.num)}</b>
       </div>
       <div>
-        <span>Время</span>
+        <span>Time</span>
         <span>${when(o.ts)}</span>
       </div>
       <div>
-        <span>Способ</span>
+        <span>Method</span>
         <span>${TK.MODE[o.mode]}</span>
       </div>
-      ${o.table ? `<div><span>Стол</span><b>${esc(o.table)}, ${esc(o.time)}</b></div>` : ''}
+      ${o.table ? `<div><span>Table</span><b>${esc(o.table)}, ${esc(o.time)}</b></div>` : ''}
       <hr>
       ${
         o.mode === 'ride'
           ? items(o)
           : (o.items || [])
-              .map(
-                i =>
-                  `<div><span>${esc(i.name)} × ${+i.n}</span><span>${Math.round(i.price * i.n)}</span></div>`,
-              )
+              .map(i => `<div><span>${esc(i.name)} × ${+i.n}</span><span>${euro(i.price * i.n)}</span></div>`)
               .join('')
-      }${o.mode === 'delivery' ? `<div><span>Доставка</span><span>${o.total - o.items.reduce((s, i) => s + i.price * i.n, 0)}</span></div>` : ''}
+      }${o.mode === 'delivery' ? `<div><span>Delivery</span><span>${euro(o.total - o.items.reduce((s, i) => s + i.price * i.n, 0))}</span></div>` : ''}
       <hr>
       <div style="font-weight:700;font-size:18px">
-        <span>Итого</span>
+        <span>Total</span>
         <span>${money(o.total)}</span>
       </div>
-      ${o.total ? `<div><span>Оплата</span><span>${TK.PAY[o.pay]}</span></div>` : ''}
+      ${o.total ? `<div><span>Payment</span><span>${TK.PAY[o.pay]}</span></div>` : ''}
       <span class="stamp" style="color:${o.paid || !o.total ? '#0b7a4b' : '#c4271b'}">
-        ${!o.total ? 'Бронь без оплаты' : o.paid ? 'Оплачен' : 'Не оплачен'}
+        ${!o.total ? 'Reservation, no payment' : o.paid ? 'Paid' : 'Not paid'}
       </span>
     </div>
   `;

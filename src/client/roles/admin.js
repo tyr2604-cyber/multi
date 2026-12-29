@@ -11,17 +11,21 @@ import { LANG, LANGS, trs } from '../core/i18n.js';
 
 // Administrator
 const CHECK = {
-  driver: 'права, техпаспорт, страховку и саму машину',
-  courier: 'документ и телефон',
-  food: 'адрес, меню и санитарные документы',
-  shop: 'адрес и ассортимент',
-  taxi: 'регистрацию и страховку машин',
+  driver: 'licence, registration, insurance and the car itself',
+  courier: 'ID and phone number',
+  food: 'address, menu and food safety documents',
+  shop: 'address and range of goods',
+  taxi: 'registration and vehicle insurance',
 };
 const who1 = p =>
   `${K[p.kind].one}${p.car ? `, ${esc(p.color)} ${esc(p.car)}, ${esc(p.plate)}` : p.move ? `, ${esc(p.move)}` : ''}`;
 views.admin = () => {
   if (!Store.D.ver)
-    return shell(APP[0], [], empty('quest', 'Подключаемся…', 'Если экран не меняется, проверьте интернет.'));
+    return shell(
+      APP[0],
+      [],
+      empty('quest', 'Connecting…', 'If the screen does not change, check your internet connection.'),
+    );
   if (!Store.ses)
     return shell(
       APP[0],
@@ -30,17 +34,17 @@ views.admin = () => {
         ? markup`
           <form class="login">
             <div class="pic">${PH.scene('office')}</div>
-            <h1>Первый вход</h1>
-            <p>Введите одноразовый код и придумайте свой PIN. Код сработает только один раз.</p>
-            ${inp('code', 'Одноразовый код', { attr: 'autocomplete="off" autocapitalize="characters"' })}${pinf('pin', 'Ваш PIN, 6 цифр')}
-            <button class="btn hot wide" type="submit" data-a="setup">Создать администратора</button>
+            <h1>First sign-in</h1>
+            <p>Enter the one-time code and choose your PIN. The code works only once.</p>
+            ${inp('code', 'One-time code', { attr: 'autocomplete="off" autocapitalize="characters"' })}${pinf('pin', 'Your PIN, 6 digits')}
+            <button class="btn hot wide" type="submit" data-a="setup">Create the administrator</button>
           </form>
         `
         : markup`
           <form class="login">
             <div class="pic">${PH.scene('office')}</div>
-            <h1>Вход</h1>${pinf('pin', 'PIN, 6 цифр')}
-            <button class="btn hot wide" type="submit" data-a="alogin">Войти</button>
+            <h1>Sign in</h1>${pinf('pin', 'PIN, 6 digits')}
+            <button class="btn hot wide" type="submit" data-a="alogin">Sign in</button>
           </form>
         `,
     );
@@ -76,20 +80,20 @@ views.admin = () => {
       const td = os.filter(o => o.ts > day0()),
         dn = td.filter(o => o.status === 'done' && real(o)),
         todo = [
-          [c.center, 'Укажите город, чтобы карта и поиск адресов заработали', 'city'],
+          [c.center, 'Choose the city so the map and address search work', 'city'],
           [
             all.some(p => ['food', 'shop'].includes(p.kind) && !p.demo && p.phone),
-            'Выдайте доступ ресторану gut11: нужен его телефон',
-            'gut',
+            'Connect the first restaurant: send them the link',
+            'links',
           ],
-          [all.some(p => p.kind === 'courier'), 'Пригласите первого курьера: отправьте ему ссылку', 'links'],
-          [Store.pushIs(), 'Включите уведомления о заявках и заказах', 'push'],
+          [all.some(p => p.kind === 'courier'), 'Invite the first courier: send them the link', 'links'],
+          [Store.pushIs(), 'Turn on notifications about applications and orders', 'push'],
         ].filter(x => !x[0]);
       return markup`${
         todo.length
           ? markup`
           <div class="todo">
-            <b>Начните с этого</b>
+            <b>Start with this</b>
             ${todo.map(([, x, v]) => `<button data-a="${v === 'push' ? 'push' : 'todo'}" data-v="${v}">${ico('check')}<span>${x}</span></button>`).join('')}
           </div>
         `
@@ -100,10 +104,10 @@ views.admin = () => {
           <button class="live" data-a="tab" data-v="apps">${ico('people')}
             <span class="grow">
               <b>
-                <span>Новые заявки:</span> ${wait.length}
+                <span>New applications:</span> ${wait.length}
               </b>
               <br>
-              <span class="sm">Люди ждут вашего решения</span>
+              <span class="sm">People are waiting for your decision</span>
             </span>
           </button>
         `
@@ -112,15 +116,15 @@ views.admin = () => {
         late.length
           ? markup`
           <div class="box alarm">
-            <h3>Ждут ответа больше 5 минут</h3>
+            <h3>Waiting more than 5 minutes</h3>
             ${late
               .slice(0, 6)
               .map(
                 o =>
                   markup`
               <div class="line">
-                <span>№ ${esc(o.num)}, ${esc(o.pname)}</span>
-                ${tel(Store.partner(o.pid)?.phone) || '<span class="mute">нет телефона</span>'}
+                <span>No. ${esc(o.num)}, ${esc(o.pname)}</span>
+                ${tel(Store.partner(o.pid)?.phone) || '<span class="mute">no phone number</span>'}
               </div>
             `,
               )
@@ -129,12 +133,12 @@ views.admin = () => {
         `
           : ''
       }${kpi([
-        [td.length, 'заказов сегодня'],
-        [live.length, 'сейчас в работе'],
-        [money(dn.reduce((s, o) => s + TK.base(o), 0)), 'оборот сегодня'],
-        [money(all.reduce((s, p) => s + owes(p), 0)), 'комиссия к получению'],
+        [td.length, 'orders today'],
+        [live.length, 'in progress now'],
+        [money(dn.reduce((s, o) => s + TK.base(o), 0)), 'turnover today'],
+        [money(all.reduce((s, p) => s + owes(p), 0)), 'commission due'],
       ])}
-        <h2 class="sh">Сейчас на линии: ${on.length}</h2>
+        <h2 class="sh">Online now: ${on.length}</h2>
         ${Maps.box('team', on.map(p => Store.D.pos[p.id] && { lat: Store.D.pos[p.id].lat, lng: Store.D.pos[p.id].lng, i: p.kind === 'driver' ? 'car' : 'bike', id: p.id, t: p.name }).filter(Boolean), { cls: 'big' })}
       `;
     },
@@ -143,9 +147,9 @@ views.admin = () => {
         ? ''
         : empty(
             'quest',
-            'Новых заявок нет',
-            'Отправьте людям ссылки, и заявки появятся здесь.',
-            '<button class="btn" data-a="todo" data-v="links">Показать ссылки</button>',
+            'No new applications',
+            'Send people the links and applications will appear here.',
+            '<button class="btn" data-a="todo" data-v="links">Show links</button>',
           )) +
       markup`
         <div class="cards wide" style="margin-top:14px">
@@ -156,20 +160,20 @@ views.admin = () => {
               <div class="row sp">
                 <h3>${esc(a.name)}</h3>
                 <span class="tag ${{ pending: 'new', approved: 'done' }[a.status] || 'rejected'}">
-                  ${{ pending: 'Ждёт решения', approved: 'Одобрена', rejected: 'Отклонена' }[a.status]}
+                  ${{ pending: 'Awaiting decision', approved: 'Approved', rejected: 'Declined' }[a.status]}
                 </span>
               </div>
               <p>${who1(a)}</p>
-              ${a.co ? `<p><span>Служба:</span> ${esc(Store.partner(a.co)?.name)}</p>` : ''}${a.addr ? `<p>${esc(a.addr)}</p>` : ''}${a.about ? `<p class="mute">${esc(a.about)}</p>` : ''}
+              ${a.co ? `<p><span>Company:</span> ${esc(Store.partner(a.co)?.name)}</p>` : ''}${a.addr ? `<p>${esc(a.addr)}</p>` : ''}${a.about ? `<p class="mute">${esc(a.about)}</p>` : ''}
               <div class="row sp">${tel(a.phone)}
                 <span class="mute sm">${UI.when(a.ts)}</span>
               </div>
               ${
                 a.status === 'pending'
-                  ? markup`${CHECK[a.kind] ? `<p class="note"><span>Проверьте</span> <span>${CHECK[a.kind]}</span></p>` : ''}
+                  ? markup`${CHECK[a.kind] ? `<p class="note"><span>Check</span> <span>${CHECK[a.kind]}</span></p>` : ''}
                 <div class="two">
-                  <button class="btn go" data-a="yes" data-v="${esc(a.id)}">Допустить</button>
-                  <button class="btn lite" data-a="no" data-v="${esc(a.id)}">Отклонить</button>
+                  <button class="btn go" data-a="yes" data-v="${esc(a.id)}">Approve</button>
+                  <button class="btn lite" data-a="no" data-v="${esc(a.id)}">Decline</button>
                 </div>
               `
                   : a.why
@@ -193,10 +197,10 @@ views.admin = () => {
         );
       return markup`
         <div class="find" style="margin:14px 0 0;box-shadow:none;border:1.5px solid var(--line)">${ico('find')}
-          <input id="f-wq" data-f="wq" data-live value="${esc(F.wq)}" placeholder="Имя или телефон" aria-label="Поиск" type="search">
+          <input id="f-wq" data-f="wq" data-live value="${esc(F.wq)}" placeholder="Name or phone" aria-label="Search" type="search">
         </div>
         <div class="chips" style="margin-top:8px">
-          ${[['real', 'Настоящие'], ...Object.keys(K).map(x => [x, K[x].many]), ['demo', 'Примеры']].map(([x, n]) => `<button class="chip ${k === x ? 'on' : ''}" data-a="set" data-v="ak:${x}">${n}</button>`).join('')}
+          ${[['real', 'Real'], ...Object.keys(K).map(x => [x, K[x].many]), ['demo', 'Examples']].map(([x, n]) => `<button class="chip ${k === x ? 'on' : ''}" data-a="set" data-v="ak:${x}">${n}</button>`).join('')}
         </div>
         ${
           l.length
@@ -206,10 +210,10 @@ views.admin = () => {
               .map(
                 p => markup`
               <button data-a="aopen" data-v="${esc(p.id)}">
-                <b>${esc(p.name)}${p.demo ? ' <span class="tag">Пример</span>' : ''}</b>
+                <b>${esc(p.name)}${p.demo ? ' <span class="tag">Example</span>' : ''}</b>
                 <small>${who1(p)}${p.phone && !p.demo ? ', ' + esc(p.phone) : ''}</small>
                 <span class="tag ${p.blocked ? 'rejected' : p.online ? 'done' : ''}">
-                  ${p.blocked ? 'Закрыт доступ' : p.online ? 'На линии' : p.closed ? 'Закрыто' : 'Работает'}
+                  ${p.blocked ? 'Access closed' : p.online ? 'Online' : p.closed ? 'Closed' : 'Active'}
                 </span>
               </button>
             `,
@@ -217,7 +221,7 @@ views.admin = () => {
               .join('')}
           </div>
         `
-            : '<p class="mute">Никого не нашли.</p>'
+            : '<p class="mute">Nobody found.</p>'
         }
       `;
     },
@@ -232,11 +236,11 @@ views.admin = () => {
       return markup`
         <div class="chips" style="margin-top:14px">
           ${[
-            ['live', 'В работе'],
-            ['delivery', 'Доставка'],
-            ['table', 'Столы'],
-            ['taxi', 'Такси'],
-            ['done', 'Завершённые'],
+            ['live', 'In progress'],
+            ['delivery', 'Delivery'],
+            ['table', 'Tables'],
+            ['taxi', 'Taxi'],
+            ['done', 'Completed'],
           ]
             .map(
               ([k, n]) =>
@@ -254,7 +258,7 @@ views.admin = () => {
               .join('')}
           </div>
         `
-            : empty('shop', 'Заказов здесь нет', 'Они появятся сразу, как их сделают.')
+            : empty('shop', 'No orders here', 'They appear as soon as they are placed.')
         }
       `;
     },
@@ -265,9 +269,12 @@ views.admin = () => {
           .sort((a, b) => b[1] - a[1]),
         m = os.filter(o => o.status === 'done' && real(o));
       return markup`${kpi([
-        [money(l.reduce((s, x) => s + x[1], 0)), 'к получению'],
-        [money(m.filter(o => o.ts > day0() - 6 * D).reduce((s, o) => s + TK.base(o), 0)), 'оборот за 7 дней'],
-        [money(m.length ? m.reduce((s, o) => s + o.total, 0) / m.length : 0), 'средний чек'],
+        [money(l.reduce((s, x) => s + x[1], 0)), 'due'],
+        [
+          money(m.filter(o => o.ts > day0() - 6 * D).reduce((s, o) => s + TK.base(o), 0)),
+          'turnover in 7 days',
+        ],
+        [money(m.length ? m.reduce((s, o) => s + o.total, 0) / m.length : 0), 'average order'],
         [
           `${(() => {
             const c = {};
@@ -275,10 +282,10 @@ views.admin = () => {
             const v = Object.values(c);
             return v.length ? Math.round((v.filter(n => n > 1).length / v.length) * 100) : 0;
           })()}%`,
-          'клиентов вернулось',
+          'customers returned',
         ],
       ])}
-        <h2 class="sh">Кто должен комиссию</h2>
+        <h2 class="sh">Who owes commission</h2>
         ${
           l.length
             ? markup`
@@ -293,16 +300,16 @@ views.admin = () => {
                   <span class="mute sm">${K[p.kind].one}, ${+(p.rate === '' || p.rate == null ? c.fee : p.rate)}%</span>
                 </span>
                 <b class="price">${money(v)}</b>
-                <button class="btn small" data-a="settle" data-v="${esc(p.id)}">Получено</button>
+                <button class="btn small" data-a="settle" data-v="${esc(p.id)}">Received</button>
               </div>
             `,
               )
               .join('')}
           </div>
         `
-            : '<p class="mute">Долгов нет. Комиссия появится после первых завершённых заказов.</p>'
+            : '<p class="mute">No debts. Commission appears after the first completed orders.</p>'
         }
-        <button class="btn lite" data-a="csv" style="margin-top:20px">Скачать заказы для бухгалтера</button>
+        <button class="btn lite" data-a="csv" style="margin-top:20px">Download orders for accounting</button>
       `;
     },
     set: () => {
@@ -315,14 +322,14 @@ views.admin = () => {
         <div class="cols">
           <div class="stack-v">
             <div class="box" id="links">
-              <h2>Ссылки для людей</h2>
+              <h2>Links to share</h2>
               ${[
-                ['', 'Клиенты'],
-                ['courier/', 'Курьеры'],
-                ['driver/', 'Водители'],
-                ['restaurant/', 'Рестораны и магазины'],
-                ['taxi/', 'Службы такси'],
-                ['partner/', 'Сервисы, мастера, отдых'],
+                ['', 'Customers'],
+                ['courier/', 'Couriers'],
+                ['driver/', 'Drivers'],
+                ['restaurant/', 'Restaurants and shops'],
+                ['taxi/', 'Taxi companies'],
+                ['partner/', 'Services, handymen, leisure'],
               ]
                 .map(
                   ([u, n]) =>
@@ -332,38 +339,38 @@ views.admin = () => {
                     <br>
                     <span class="sm mute">${esc(location.host)}/${u}</span>
                   </span>
-                  <button class="btn lite small" data-a="copy" data-v="${u}">Копировать</button>
+                  <button class="btn lite small" data-a="copy" data-v="${u}">Copy</button>
                 </div>
               `,
                 )
                 .join('')}
             </div>
             <div class="box">
-              <h2>Город</h2>
-              <p>${c.center ? `<b>${esc(c.city)}</b>` : 'Не указан'}</p>
-              <button class="btn ${c.center ? 'lite' : 'hot'}" data-a="city">${c.center ? 'Изменить' : 'Выбрать город'}</button>
+              <h2>City</h2>
+              <p>${c.center ? `<b>${esc(c.city)}</b>` : 'Not set'}</p>
+              <button class="btn ${c.center ? 'lite' : 'hot'}" data-a="city">${c.center ? 'Edit' : 'Choose the city'}</button>
             </div>
           </div>
           <div class="stack-v">
             <div class="box">
-              <h2>Условия</h2>${inp(
+              <h2>Terms</h2>${inp(
                 'ctitle',
-                'Заголовок главного экрана',
-              )}${inp('cfee', 'Комиссия по умолчанию, %', { type: 'number', attr: 'min="0" max="50"' })}
-              <button class="btn hot" data-a="conf">Сохранить</button>
+                'Main screen title',
+              )}${inp('cfee', 'Default commission, %', { type: 'number', attr: 'min="0" max="50"' })}
+              <button class="btn hot" data-a="conf">Save</button>
             </div>
             <div class="box">
-              <h3>Примеры заведений</h3>
-              <p class="mute">Помогают показать приложение. Перед запуском для людей выключите.</p>
+              <h3>Example businesses</h3>
+              <p class="mute">They help to demonstrate the app. Turn them off before the public launch.</p>
               <button class="sw ${c.demo ? 'on' : ''}" role="switch" aria-checked="${!!c.demo}" data-a="demo">
                 <i></i>
-                <span>${c.demo ? 'Показываем' : 'Скрыты'}</span>
+                <span>${c.demo ? 'Shown' : 'Hidden'}</span>
               </button>
             </div>${install()}${notif()}${pinBox()}
             <button class="btn lite" data-a="lang">
-              <span>Язык</span>: ${LANGS[LANG]}
+              <span>Language</span>: ${LANGS[LANG]}
             </button>
-            <button class="btn lite" data-a="out">Выйти</button>
+            <button class="btn lite" data-a="out">Sign out</button>
           </div>
         </div>
       `;
@@ -372,12 +379,12 @@ views.admin = () => {
   return shell(
     c.city ? esc(c.city) : APP[0],
     [
-      ['day', 'home', 'Сегодня', late.length],
-      ['apps', 'bell', 'Заявки', wait.length],
-      ['who', 'people', 'Люди'],
-      ['all', 'list', 'Заказы'],
-      ['money', 'cash', 'Деньги'],
-      ['set', 'gear', 'Ещё'],
+      ['day', 'home', 'Today', late.length],
+      ['apps', 'bell', 'Applications', wait.length],
+      ['who', 'people', 'People'],
+      ['all', 'list', 'Orders'],
+      ['money', 'cash', 'Money'],
+      ['set', 'gear', 'More'],
     ],
     (V[t] || V.day)(),
   );
@@ -388,39 +395,39 @@ const cardOf = p => {
     rid = ['courier', 'driver'].includes(p.kind);
   return markup`
     <button class="back" data-a="aopen" data-v="">${ico('back')}
-      <span>Все люди</span>
+      <span>Everyone</span>
     </button>
     <div class="box">
       <div class="row sp">
         <h2>${esc(p.name)}</h2>
-        <span class="tag ${p.blocked ? 'rejected' : 'done'}">${p.blocked ? 'Доступ закрыт' : 'Доступ открыт'}</span>
+        <span class="tag ${p.blocked ? 'rejected' : 'done'}">${p.blocked ? 'Access closed' : 'Access open'}</span>
       </div>
       <p>${who1(p)}</p>
       <div class="row">
-        <button class="btn small" data-a="access" data-v="${id}">Выдать новый PIN</button>
-        <button class="btn lite small" data-a="block" data-v="${id}">${p.blocked ? 'Открыть доступ' : 'Закрыть доступ'}</button>
+        <button class="btn small" data-a="access" data-v="${id}">Issue a new PIN</button>
+        <button class="btn lite small" data-a="block" data-v="${id}">${p.blocked ? 'Open access' : 'Close access'}</button>
         ${
           rid
             ? ''
             : markup`
-          <button class="btn lite small" data-a="top" data-v="${id}">${p.top ? 'Убрать из рекламы' : 'Поднять наверх как рекламу'}</button>
+          <button class="btn lite small" data-a="top" data-v="${id}">${p.top ? 'Remove from ads' : 'Promote to the top as an ad'}</button>
         `
         }
       </div>
       <div class="row" style="align-items:end">
         <div class="grow">
-          ${inp('p_rate', `Своя комиссия, %`, { type: 'number', ph: String(Store.conf().fee) })}
+          ${inp('p_rate', `Own commission, %`, { type: 'number', ph: String(Store.conf().fee) })}
         </div>
-        <button class="btn lite" data-a="rate" data-v="${id}">Сохранить</button>
+        <button class="btn lite" data-a="rate" data-v="${id}">Save</button>
       </div>
     </div>
     ${
       rid
         ? markup`
-      <div class="box" style="margin-top:14px">${inp('p_name', 'Имя')}${inp('p_phone', 'Телефон', {
+      <div class="box" style="margin-top:14px">${inp('p_name', 'Name')}${inp('p_phone', 'Phone', {
         type: 'tel',
-      })}${p.kind === 'driver' ? `${inp('p_car', 'Машина')}<div class="two">${inp('p_color', 'Цвет')}${inp('p_plate', 'Номер машины')}</div>` : inp('p_move', 'На чём доставляет')}
-        <button class="btn hot" data-a="save-p" data-v="${id}">Сохранить</button>
+      })}${p.kind === 'driver' ? `${inp('p_car', 'Car')}<div class="two">${inp('p_color', 'Colour')}${inp('p_plate', 'Plate number')}</div>` : inp('p_move', 'How they deliver')}
+        <button class="btn hot" data-a="save-p" data-v="${id}">Save</button>
       </div>
     `
         : (p.kind === 'taxi' ? tariff(p) : '') + firm(p, 1) + (p.kind === 'taxi' ? '' : itemsTab(p))
@@ -455,46 +462,42 @@ acts.csv = () => {
 
 Object.assign(acts, {
   setup: async () => {
-    need(F.code?.trim(), 'Введите код', 'code');
-    need(/^\d{6}$/.test(F.pin || ''), 'PIN состоит из 6 цифр', 'pin');
+    need(F.code?.trim(), 'Enter the code', 'code');
+    need(/^\d{6}$/.test(F.pin || ''), 'The PIN has 6 digits', 'pin');
     await Store.setup({ code: F.code, pin: F.pin });
     F.pin = F.code = '';
-    toast('Готово. Теперь выберите город.');
+    toast('Done. Now choose the city.');
   },
   alogin: async () => {
-    need(/^\d{6}$/.test(F.pin || ''), 'Введите 6 цифр', 'pin');
+    need(/^\d{6}$/.test(F.pin || ''), 'Enter 6 digits', 'pin');
     await Store.login({ route: 'admin', pin: F.pin });
     F.pin = '';
   },
   todo: v => {
     if (v === 'city') return acts.city();
-    if (v === 'gut') {
-      S.tab = 'who';
-      return acts.access('gut11');
-    }
     S.tab = 'set';
     setTimeout(() => document.getElementById('links')?.scrollIntoView(), 80);
   },
   city: () =>
     Maps.choose(
-      'Ваш город',
+      'Your city',
       Store.conf().center,
       p => Store.write('conf', 'main', { city: p.text.split(',')[0], center: p }),
       true,
     ),
   yes: async id => {
     await Store.post('decide', { id, ok: true });
-    toast('Доступ открыт, человек уже может войти');
+    toast('Access is open, the person can sign in now');
   },
   no: id => {
     F.why = '';
     open(
       () =>
         markup`
-          <h2>Отклонить заявку</h2>
-          ${area('why', 'Причина, её увидит человек', 'Например, нужны документы на машину')}
-          <button class="btn hot" data-a="no2" data-v="${esc(id)}">Отклонить</button>
-          <button class="btn lite" data-a="shut">Закрыть</button>
+          <h2>Decline the application</h2>
+          ${area('why', 'Reason, the person will see it', 'For example, car documents are needed')}
+          <button class="btn hot" data-a="no2" data-v="${esc(id)}">Decline</button>
+          <button class="btn lite" data-a="shut">Close</button>
         `,
     );
   },
@@ -515,37 +518,37 @@ Object.assign(acts, {
       () =>
         markup`
           <h2>
-            <span>Доступ для</span> ${esc(p.name)}
+            <span>Access for</span> ${esc(p.name)}
           </h2>
-          ${inp('xphone', 'Телефон партнёра', { type: 'tel', ph: '+380' })}
+          ${inp('xphone', "Partner's phone", { type: 'tel', ph: '+49' })}
           <p class="pinbig">${esc(F.xpin)}</p>
-          <p class="mute">Передайте PIN лично или по телефону. Человек сможет сменить его в профиле. Старый PIN перестанет работать.</p>
-          <button class="btn hot" data-a="access2" data-v="${esc(id)}">Сохранить доступ</button>
-          <button class="btn lite" data-a="shut">Закрыть</button>
+          <p class="mute">Give the PIN in person or by phone. They can change it in their profile. The old PIN will stop working.</p>
+          <button class="btn hot" data-a="access2" data-v="${esc(id)}">Save access</button>
+          <button class="btn lite" data-a="shut">Close</button>
         `,
     );
   },
   access2: async id => {
-    need(String(F.xphone).replace(/\D/g, '').length >= 9, 'Проверьте номер телефона', 'xphone');
+    need(String(F.xphone).replace(/\D/g, '').length >= 9, 'Check the phone number', 'xphone');
     await Store.post('pin', { id, pin: F.xpin, phone: F.xphone });
     S.sheet = null;
     F._p = '';
-    toast('Доступ сохранён');
+    toast('Access saved');
   },
   block: id => Store.write('partners', id, { blocked: !Store.partner(id).blocked }),
   top: id => Store.write('partners', id, { top: !Store.partner(id).top }),
   rate: async id => {
     await Store.write('partners', id, { rate: F.p_rate });
-    toast('Сохранено');
+    toast('Saved');
   },
   settle: id =>
     open(
       () =>
         markup`
-          <h2>Комиссия получена?</h2>
-          <p>Долг ${esc(Store.partner(id).name)} обнулится, новый отсчёт начнётся с этой минуты.</p>
-          <button class="btn hot" data-a="settle2" data-v="${esc(id)}">Да, получена</button>
-          <button class="btn lite" data-a="shut">Нет</button>
+          <h2>Commission received?</h2>
+          <p>Due ${esc(Store.partner(id).name)} will be cleared and a new count starts now.</p>
+          <button class="btn hot" data-a="settle2" data-v="${esc(id)}">Yes, received</button>
+          <button class="btn lite" data-a="shut">No</button>
         `,
     ),
   settle2: async id => {
@@ -554,17 +557,17 @@ Object.assign(acts, {
   },
   copy: async u => {
     try {
-      await navigator.clipboard.writeText(location.origin + '/' + u);
-      toast('Ссылка скопирована');
+      await navigator.clipboard.writeText(document.baseURI + u);
+      toast('Link copied');
     } catch {
-      toast(location.origin + '/' + u);
+      toast(document.baseURI + u);
     }
   },
   conf: async () => {
     const fee = +F.cfee;
-    need(fee >= 0 && fee <= 50, 'Комиссия от 0 до 50%', 'cfee');
+    need(fee >= 0 && fee <= 50, 'Commission from 0 to 50%', 'cfee');
     await Store.write('conf', 'main', { title: F.ctitle, fee });
-    toast('Сохранено');
+    toast('Saved');
   },
   demo: () => Store.write('conf', 'main', { demo: !Store.conf().demo }),
 });

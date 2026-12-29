@@ -12,11 +12,11 @@ const hall = p => {
   const b = Store.busy(p.id, F.date, F.time);
   if (b.includes(+F.table)) F.table = '';
   return markup`
-    <svg class="hall" viewBox="0 0 400 236" role="group" aria-label="План зала">
+    <svg class="hall" viewBox="0 0 400 236" role="group" aria-label="Floor plan">
       <rect x="8" y="8" width="384" height="220" rx="14" fill="none" stroke="#c98242" stroke-width="5"/>
       <rect x="150" y="4" width="100" height="10" fill="#8fd3f5"/>
       <rect x="26" y="206" width="70" height="26" rx="5" fill="#ff4a3d"/>
-      <text x="61" y="224" style="font-size:11px">Вход</text>
+      <text x="61" y="224" style="font-size:11px">Sign in</text>
       ${Array.from({ length: Math.min(8, p.tables) }, (_, i) => {
         const x = 62 + (i % 4) * 92,
           y = 66 + (i > 3 ? 98 : 0),
@@ -34,7 +34,7 @@ const hall = p => {
               [-12, 24],
             ];
         return markup`
-        <g class="${off ? 'busy' : +F.table === i + 1 ? 'on' : ''}" ${off ? '' : `data-a="seat" data-v="${i + 1}" tabindex="0" role="button"`} aria-label="Стол ${i + 1}">
+        <g class="${off ? 'busy' : +F.table === i + 1 ? 'on' : ''}" ${off ? '' : `data-a="seat" data-v="${i + 1}" tabindex="0" role="button"`} aria-label="Table ${i + 1}">
           <rect x="${x - 42}" y="${y - 44}" width="84" height="88" fill="transparent"/>
           ${ch
             .map(([a, c]) => `<rect class="ch" x="${x + a}" y="${y + c}" width="24" height="11" rx="4"/>`)
@@ -46,13 +46,13 @@ const hall = p => {
       `;
       }).join('')}
     </svg>
-    <p class="sm mute">Серые столы заняты на это время. Столы 4 и 8 на четверых, остальные на двоих.</p>
+    <p class="sm mute">Grey tables are taken at this time. Tables 4 and 8 seat four, the rest seat two.</p>
   `;
 };
 const pays = () =>
   markup`
     <div class="stack-v" style="gap:8px">
-      <b>Оплата</b>
+      <b>Payment</b>
       ${Object.entries(TK.PAY)
         .map(
           ([k, t]) =>
@@ -74,24 +74,24 @@ const addrBox = t =>
       <button class="opt" data-a="where">
         <span class="pinc">${ico('pin')}</span>
         <span class="grow">
-          ${F.pt ? `<b>${esc(F.pt.text)}</b><br><span class="sm mute">Нажмите, чтобы изменить</span>` : '<b>Выбрать на карте</b>'}
+          ${F.pt ? `<b>${esc(F.pt.text)}</b><br><span class="sm mute">Tap to change</span>` : '<b>Choose on the map</b>'}
         </span>
       </button>
-      ${inp('addr', 'Улица, дом, подъезд, квартира', { attr: 'autocomplete="street-address"' })}
+      ${inp('addr', 'Street, building, entrance, flat', { attr: 'autocomplete="street-address"' })}
     </div>
   `;
 F.pt = Store.ls.get('pt', null);
 acts.where = () =>
-  Maps.choose('Ваш адрес', F.pt, p => {
+  Maps.choose('Your address', F.pt, p => {
     F.pt = p;
     Store.ls.set('pt', p);
     if (!F.addr?.trim() || F.addr === F._auto) F.addr = F._auto = p.text;
   });
 const who = () =>
   markup`
-    <div class="two one">${inp('name', 'Ваше имя', {
+    <div class="two one">${inp('name', 'Your name', {
       attr: 'autocomplete="name"',
-    })}${inp('phone', 'Телефон', { type: 'tel', attr: 'autocomplete="tel" inputmode="tel"', ph: '+380' })}
+    })}${inp('phone', 'Phone', { type: 'tel', attr: 'autocomplete="tel" inputmode="tel"', ph: '+49' })}
     </div>
   `;
 views.cart = () => {
@@ -102,7 +102,7 @@ views.cart = () => {
       'cart',
       markup`
         <div class="wrap">
-          ${empty('shop', 'Корзина пуста', 'Добавьте блюда или продукты, и они появятся здесь.', '<button class="btn" data-a="go" data-v="food">Выбрать еду</button>')}
+          ${empty('shop', 'Your cart is empty', 'Add dishes or groceries and they will appear here.', '<button class="btn" data-a="go" data-v="food">Choose food</button>')}
         </div>
       `,
     );
@@ -119,17 +119,17 @@ views.cart = () => {
             <button class="back" data-a="go" data-v="p-${esc(p.id)}">${ico('back')}
               <span>${esc(p.name)}</span>
             </button>
-            <h1>${F.mode === 'table' ? 'Стол в зале' : 'Ваш заказ'}</h1>
-            ${seg('mode', [['delivery', 'Доставка'], ['pickup', 'Самовывоз'], ...(p.tables ? [['table', 'В зале']] : [])])}
+            <h1>${F.mode === 'table' ? 'Table' : 'Your order'}</h1>
+            ${seg('mode', [['delivery', 'Delivery'], ['pickup', 'Pickup'], ...(p.tables ? [['table', 'In the hall']] : [])])}
             ${
               F.mode === 'table'
                 ? markup`
               <div class="two">
-                ${inp('date', 'День', { type: 'date', attr: `min="${UI.today()}"` })}${inp('time', 'Время', { type: 'time', attr: 'step="1800"' })}
+                ${inp('date', 'Day', { type: 'date', attr: `min="${UI.today()}"` })}${inp('time', 'Time', { type: 'time', attr: 'step="1800"' })}
               </div>
               ${sel(
                 'guests',
-                'Гостей',
+                'Guests',
                 [1, 2, 3, 4].map(n => [n, n]),
               )}${hall(p)}
             `
@@ -151,23 +151,23 @@ views.cart = () => {
               `,
                       )
                       .join('')
-                  : '<p>Можно заказать еду сразу, и её подадут к вашему приходу.</p>'
-              }${F.mode === 'table' ? `<button class="btn lite" data-a="go" data-v="p-${esc(p.id)}">Добавить блюда к столу</button>` : ''}
+                  : '<p>You can order food now and it will be served when you arrive.</p>'
+              }${F.mode === 'table' ? `<button class="btn lite" data-a="go" data-v="p-${esc(p.id)}">Add dishes to the table</button>` : ''}
             </div>
           </div>
           <div class="box stick">${who()}${
-            F.mode === 'delivery' ? addrBox('Куда привезти') : ''
-          }${area('note', 'Комментарий', 'Например, позвоните за 5 минут')}${s + fee ? pays() : ''}
+            F.mode === 'delivery' ? addrBox('Deliver to') : ''
+          }${area('note', 'Comment', 'For example, call 5 minutes before')}${s + fee ? pays() : ''}
             <div class="line">
-              <span>Блюда</span>${money(s)}
+              <span>Dishes</span>${money(s)}
             </div>
-            ${fee ? `<div class="line"><span>Доставка</span>${money(fee)}</div>` : ''}
+            ${fee ? `<div class="line"><span>Delivery</span>${money(fee)}</div>` : ''}
             <div class="line">
-              <b>Итого</b>
+              <b>Total</b>
               <b class="price">${money(s + fee)}</b>
             </div>
-            ${less ? `<p class="bad"><span>До минимального заказа не хватает</span> ${money(p.min - s)}</p>` : ''}
-            <button class="btn hot wide" data-a="order" ${less ? 'disabled' : ''}>${F.mode === 'table' ? 'Забронировать' : 'Заказать'}</button>
+            ${less ? `<p class="bad"><span>Missing to reach the minimum order</span> ${money(p.min - s)}</p>` : ''}
+            <button class="btn hot wide" data-a="order" ${less ? 'disabled' : ''}>${F.mode === 'table' ? 'Book' : 'Order'}</button>
           </div>
         </div>
       </div>
@@ -175,8 +175,8 @@ views.cart = () => {
   );
 };
 const me = () => {
-  need(F.name?.trim(), 'Напишите, как к вам обращаться', 'name');
-  need(String(F.phone || '').replace(/\D/g, '').length >= 9, 'Проверьте номер телефона', 'phone');
+  need(F.name?.trim(), 'Tell us your name', 'name');
+  need(String(F.phone || '').replace(/\D/g, '').length >= 9, 'Check the phone number', 'phone');
   return {
     name: F.name.trim().slice(0, 60),
     phone: F.phone.trim().slice(0, 24),
@@ -185,11 +185,15 @@ const me = () => {
   };
 };
 const future = () =>
-  need(new Date(`${F.date}T${F.time}`) > Date.now() - 6e5, 'Это время уже прошло, выберите другое', 'time');
+  need(
+    new Date(`${F.date}T${F.time}`) > Date.now() - 6e5,
+    'This time has already passed, choose another',
+    'time',
+  );
 const sent = id => {
   F.note = '';
   go('o-' + id);
-  toast('Заказ отправлен. Ждём подтверждения.');
+  toast('Order sent. Waiting for confirmation.');
 };
 acts.order = async () => {
   const o = {
@@ -199,12 +203,12 @@ acts.order = async () => {
     ...me(),
   };
   if (F.mode === 'delivery') {
-    need(F.addr?.trim(), 'Укажите улицу и дом', 'addr');
+    need(F.addr?.trim(), 'Enter the street and building', 'addr');
     Object.assign(o, { to: F.pt, addr: F.addr.trim().slice(0, 120) });
   }
   if (F.mode === 'table') {
     future();
-    need(F.table, 'Выберите стол на плане зала');
+    need(F.table, 'Choose a table on the floor plan');
     Object.assign(o, { date: F.date, time: F.time, guests: +F.guests, table: +F.table });
   }
   const id = await Store.create(o);

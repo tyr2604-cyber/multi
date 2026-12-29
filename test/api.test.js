@@ -59,11 +59,15 @@ describe('owner', () => {
     admin = first.token;
     assert.equal((await call('setup', { code: setupCode, pin: PIN })).status, 403);
   });
+  it('signs in with the PIN and refuses a wrong one', async () => {
+    assert.equal((await call('login', { route: 'admin', pin: '918273' })).status, 403);
+    assert.equal((await call('login', { route: 'admin', pin: PIN })).status, 200);
+  });
 });
 
 describe('approval', () => {
   it('keeps a courier out until the administrator approves', async () => {
-    const phone = '+380670000001';
+    const phone = '+49155500001';
     await call('apply', { kind: 'courier', name: 'Max', phone, pin: PIN });
     assert.equal((await call('login', { route: 'courier', phone, pin: PIN })).status, 403);
   });
@@ -76,29 +80,29 @@ describe('approval', () => {
 
 describe('a delivery from cart to doorstep', () => {
   let cafe, courier, order;
-  const menu = [{ id: 'soup', name: 'Soup', price: 150 }];
+  const menu = [{ id: 'soup', name: 'Soup', price: 7.4 }];
   const place = extra =>
     call('order', {
       pid: cafe.id,
       mode: 'delivery',
       name: 'Anna',
-      phone: '+380670000099',
-      addr: 'Sadova 12',
+      phone: '+49155500099',
+      addr: 'Gartenweg 12',
       items: [{ id: 'soup', n: 2 }],
       ...extra,
     });
 
   before(async () => {
-    cafe = await join('food', 'restaurant', '+380670000002');
-    courier = await join('courier', 'courier', '+380670000003');
-    await write('partners', cafe.id, { items: menu, closed: false, fee: 60 }, cafe);
+    cafe = await join('food', 'restaurant', '+49155500002');
+    courier = await join('courier', 'courier', '+49155500003');
+    await write('partners', cafe.id, { items: menu, closed: false, fee: 2.9 }, cafe);
     await write('partners', courier.id, { online: true }, courier);
   });
 
   it('counts the total on the server and ignores the price from the phone', async () => {
     order = await place({ total: 1, items: [{ id: 'soup', n: 2, price: 1 }] });
     const { orders } = await call('state');
-    assert.equal(orders[order.id].total, 360);
+    assert.equal(orders[order.id].total, 17.7);
   });
   it('shows a free order to couriers without the customer contacts', async () => {
     await write('orders', order.id, { eta: 30, status: 'cooking' }, cafe);
@@ -114,7 +118,7 @@ describe('a delivery from cart to doorstep', () => {
   it('opens the address once the courier takes the order', async () => {
     await write('orders', order.id, { courier: courier.id }, courier);
     const { orders } = await call('state', null, courier);
-    assert.equal(orders[order.id].addr, 'Sadova 12');
+    assert.equal(orders[order.id].addr, 'Gartenweg 12');
   });
   it('finishes only after the payment is confirmed', async () => {
     await write('orders', order.id, { status: 'ready' }, cafe);
@@ -128,8 +132,16 @@ describe('a delivery from cart to doorstep', () => {
     assert.equal((await place({ ...table, time: '19:00' })).status, 200);
     assert.equal((await place({ ...table, time: '19:30' })).status, 409);
   });
+  it('erases the customer on request and keeps the sums', async () => {
+    assert.equal((await call('forget', {})).status, 200);
+    const mine = await call('state');
+    assert.equal(mine.orders[order.id], undefined);
+    const { orders } = await call('state', null, cafe);
+    const { name, phone, addr, total } = orders[order.id];
+    assert.deepEqual({ name, phone, addr, total }, { name: '–', phone: '', addr: '', total: 17.7 });
+  });
   it('refuses orders outside opening hours', async () => {
-    const hour = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', hour: '2-digit' }).format();
+    const hour = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit' }).format();
     const clock = h => String((hour + h) % 24).padStart(2, '0') + ':00';
     await write('partners', cafe.id, { hours: `${clock(2)}–${clock(4)}` }, cafe);
     assert.equal((await place()).status, 400);

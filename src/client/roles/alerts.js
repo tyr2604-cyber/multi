@@ -17,15 +17,15 @@ Store.on(() => {
     if (known.has(k)) return;
     known.add(k);
     if (first || !s) return;
-    if (o.free) hit.push(R === 'driver' ? 'Новый вызов' : 'Новая доставка');
+    if (o.free) hit.push(R === 'driver' ? 'New ride' : 'New delivery');
     else if ((o.pid === s.id || s.id === 'admin') && o.status === 'new')
-      hit.push(`№ ${o.num}: ${trs('Новый заказ')}`);
+      hit.push(`No. ${o.num}: ${trs('New order')}`);
   });
   if (R === 'admin')
     Store.apps().forEach(a => {
       if (!known.has(a.id)) {
         known.add(a.id);
-        if (!first && a.status === 'pending') hit.push('Новая заявка');
+        if (!first && a.status === 'pending') hit.push('New application');
       }
     });
   if (Store.D.ver) first = false;

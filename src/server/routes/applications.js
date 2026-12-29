@@ -34,36 +34,39 @@ const DEFAULT_SCENE = {
 
 async function apply(c, body) {
   const { D, cid } = c;
-  if (!cid) throw E(400, 'Обновите страницу');
+  if (!cid) throw E(400, 'Refresh the page');
   await limit(D, 'app' + c.ip, 8, HOUR);
-  if (!Object.hasOwn(TK.KINDS, body.kind)) throw E(400, 'Выберите направление');
+  if (!Object.hasOwn(TK.KINDS, body.kind)) throw E(400, 'Choose what you do');
   const digits = TK.tel9(phone(body.phone));
   const application = {
     kind: body.kind,
-    name: str(body.name, 60, 'имя'),
+    name: str(body.name, 60, 'name'),
     phone: phone(body.phone),
-    about: str(body.about, 300, 'о себе'),
-    addr: str(body.addr, 120, 'адрес'),
-    car: str(body.car, 60, 'машина'),
-    color: str(body.color, 20, 'цвет'),
-    plate: str(body.plate, 12, 'номер').toUpperCase(),
-    move: str(body.move, 30, 'транспорт'),
+    about: str(body.about, 300, 'about you'),
+    addr: str(body.addr, 120, 'address'),
+    car: str(body.car, 60, 'car'),
+    color: str(body.color, 20, 'colour'),
+    plate: str(body.plate, 12, 'plate number').toUpperCase(),
+    move: str(body.move, 30, 'vehicle'),
     co: okId(body.co) && (await one(D, body.co))?.kind === 'taxi' ? body.co : '',
     status: 'pending',
     ts: Date.now(),
     pin: await mkPin(okPin(body.pin)),
   };
   const { kind } = application;
-  if (!application.name) throw E(400, 'Укажите имя или название');
-  if (kind === 'driver' && !(application.car && application.plate)) throw E(400, 'Укажите машину и её номер');
+  if (!application.name) throw E(400, 'Enter a name');
+  if (kind === 'driver' && !(application.car && application.plate))
+    throw E(400, 'Enter the car and its plate number');
   for (const id of Object.keys(await D.docs("col='pins' AND a=?", digits)))
-    if ((await one(D, id))?.kind === kind) throw E(409, 'Этот номер уже подключён. Войдите по PIN.');
+    if ((await one(D, id))?.kind === kind)
+      throw E(409, 'This number is already connected. Sign in with your PIN.');
   const pending = Object.values(await D.docs("col='apps' AND a=? AND s='pending'", digits));
-  if (pending.some(x => x.kind === kind)) throw E(409, 'Заявка с этим номером уже на проверке');
+  if (pending.some(x => x.kind === kind))
+    throw E(409, 'An application with this number is already being checked');
 
   const keys = { ts: application.ts, a: digits, b: cid, s: 'pending' };
   await D.put('apps', 'a' + rid(6), application, keys).run();
-  c.notify('a', ['admin'], `Новая заявка: ${TK.KINDS[kind].one}, ${application.name}`, '/admin/');
+  c.notify('a', ['admin'], `New application: ${TK.KINDS[kind].one}, ${application.name}`, '/admin/');
 }
 
 // What a newly approved partner starts with. A business opens itself once its profile is ready
@@ -87,12 +90,12 @@ function newPartner(a) {
           mode: a.kind === 'home' ? 'call' : 'visit',
         }),
     ...(['food', 'shop'].includes(a.kind) && {
-      fee: 50,
+      fee: 2.9,
       min: 0,
-      eta: '40–60 мин',
+      eta: '40–60 min',
       tables: a.kind === 'food' ? 8 : 0,
     }),
-    ...(a.kind === 'taxi' && { base: 60, km: 14, wait: 6, color: '#ffcf1a' }),
+    ...(a.kind === 'taxi' && { base: 4.5, km: 2.4, wait: 6, color: '#ffcf1a' }),
   };
 }
 
@@ -100,7 +103,8 @@ async function decide(c, body) {
   c.requireAdmin();
   const { D } = c;
   const application = okId(body.id) && (await D.get('apps', body.id));
-  if (!application || application.status !== 'pending') throw E(400, 'Заявка уже обработана');
+  if (!application || application.status !== 'pending')
+    throw E(400, 'The application has already been processed');
   const { a: digits, b: applicant } = await D.q(
     "SELECT a,b FROM docs WHERE col='apps' AND id=?",
     body.id,
@@ -116,10 +120,12 @@ async function decide(c, body) {
       D.put('apps', body.id, { ...rest, status: 'approved', pid: id }, { ...keys, s: 'approved' }),
     ]);
   } else {
-    const why = str(body.why, 200, 'причина');
+    const why = str(body.why, 200, 'reason');
     await D.put('apps', body.id, { ...rest, status: 'rejected', why }, { ...keys, s: 'rejected' }).run();
   }
-  const text = body.ok ? 'Вас приняли! Войдите и начинайте работу.' : 'По вашей заявке есть ответ';
+  const text = body.ok
+    ? 'You are approved! Sign in and start work.'
+    : 'There is an answer to your application';
   c.notify('b', [applicant], text, `/${APP_OF[application.kind]}/`);
 }
 

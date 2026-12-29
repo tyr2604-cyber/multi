@@ -25,6 +25,11 @@ const Store = (() => {
           return d;
         }
       },
+      remove(k) {
+        try {
+          localStorage.removeItem('tk-' + k);
+        } catch {}
+      },
       set(k, v) {
         try {
           localStorage.setItem('tk-' + k, JSON.stringify(v));
@@ -67,7 +72,7 @@ const Store = (() => {
   const orders = () => list(D.orders),
     apps = () => list(D.apps);
   const conf = () => ({
-    title: 'Что нужно сегодня?',
+    title: 'What do you need today?',
     city: '',
     center: null,
     fee: 10,
@@ -92,7 +97,7 @@ const Store = (() => {
     let r;
     try {
       r = await fetch(
-        '/api/' + path,
+        'api/' + path,
         body instanceof Blob
           ? { method: 'POST', headers: { ...h, 'content-type': body.type }, body }
           : body
@@ -104,7 +109,7 @@ const Store = (() => {
             : { headers: h, signal: opt.signal },
       );
     } catch {
-      throw say('Нет связи. Проверьте интернет и повторите.', 0);
+      throw say('No connection. Check the internet and try again.', 0);
     }
     const j = await r.json().catch(() => ({}));
     if (r.status === 401 && ses?.token) {
@@ -112,7 +117,7 @@ const Store = (() => {
       ls.set(SK, null);
       emit();
     }
-    if (!r.ok) throw say(j.error || 'Сервер не ответил, попробуйте ещё раз', r.status);
+    if (!r.ok) throw say(j.error || 'The server did not respond, please try again', r.status);
     return j;
   }
   let pulling;
@@ -237,7 +242,7 @@ const Store = (() => {
   async function upload(file) {
     // Photos are resized on the phone before upload
     const img = await createImageBitmap(file).catch(() => {
-      throw say('Не получилось открыть фото. Подойдут JPEG, PNG и WebP.');
+      throw say('Could not open the photo. JPEG, PNG and WebP will work.');
     });
     const k = Math.min(1, 1000 / Math.max(img.width, img.height)),
       cv = document.createElement('canvas');
@@ -253,11 +258,11 @@ const Store = (() => {
     if (!('serviceWorker' in navigator) || !('PushManager' in globalThis))
       throw say(
         os === 'ios' && !standalone
-          ? 'На iPhone сначала добавьте приложение на экран «Домой» и откройте его с иконки.'
-          : 'Этот браузер не умеет присылать уведомления.',
+          ? 'On iPhone, add the app to the Home Screen first and open it from the icon.'
+          : 'This browser cannot send notifications.',
       );
     if ((await Notification.requestPermission()) !== 'granted')
-      throw say('Уведомления запрещены. Разрешите их в настройках браузера.');
+      throw say('Notifications are blocked. Allow them in the browser settings.');
     const reg = await navigator.serviceWorker.ready,
       { key } = await api('vapid');
     const raw = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));

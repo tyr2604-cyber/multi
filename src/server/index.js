@@ -16,12 +16,12 @@ export default {
         });
     if (url.pathname.startsWith('/api/'))
       try {
-        if (!env.DB) throw E(503, 'База ещё не подключена');
+        if (!env.DB) throw E(503, 'The database is not connected yet');
         return J(200, await api(url.pathname.slice(5), req, env, ctx));
       } catch (e) {
         if (typeof e.code !== 'number') console.error(e.stack || e);
         return J(typeof e.code === 'number' ? e.code : 500, {
-          error: typeof e.code === 'number' ? e.message : 'Ошибка сервера, попробуйте ещё раз',
+          error: typeof e.code === 'number' ? e.message : 'Server error, please try again',
         });
       }
     const m = url.pathname.match(/^\/photos\/([a-f0-9]{24})\.jpg$/);
@@ -35,7 +35,7 @@ export default {
               'x-content-type-options': 'nosniff',
             },
           })
-        : new Response('Нет фото', { status: 404 });
+        : new Response('No photo', { status: 404 });
     }
     return env.ASSETS.fetch(req);
   },

@@ -74,11 +74,11 @@ const KIND = {
   water: 'd-water',
   cup: 'd-lemon',
 };
-const COFFEE = /латте|лате|еспресо|эспрессо|американо|капуч|флет|глясе|раф|лунго|допіо/i;
+const COFFEE = /latte|espresso|americano|cappuc|flat white|kaffee|coffee/i;
 const dishName = i => {
   const kind = String(i.art || 'plate').split(':')[0];
   if (kind === 'cup' && COFFEE.test(i.name)) return 'd-cappuccino';
-  if (kind === 'cup' && /какао/i.test(i.name)) return 'd-cocoa';
+  if (kind === 'cup' && /cocoa|kakao/i.test(i.name)) return 'd-cocoa';
   return KIND[kind] || 'kitchen';
 };
 const dish = i => img(dishName(i));

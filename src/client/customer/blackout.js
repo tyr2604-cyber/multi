@@ -4,7 +4,7 @@ import { favs, live, shell } from './shell.js';
 import { Store } from '../core/store.js';
 import * as PH from '../core/photos.js';
 
-// Power cut: only saved data, works without a network
+// Offline: only saved data, works without a network
 views.light = () => {
   const all = live(['food', 'shop'])
       .filter(p => !p.demo || Store.conf().demo)
@@ -17,14 +17,14 @@ views.light = () => {
       <div class="offl">
         <section class="hero dark">
           <div class="wrap">
-            <h1>Нет света? Еда есть</h1>
-            <p style="max-width:34em;margin-top:8px">Номера и простое меню сохранены в телефоне. Позвоните, и заказ примут голосом.</p>
+            <h1>No signal? Still open</h1>
+            <p style="max-width:34em;margin-top:8px">Phone numbers and a simple menu are saved on your phone. Call and they will take your order.</p>
           </div>
           <div class="pic">${PH.scene('night')}</div>
         </section>
         <div class="wrap" style="padding-bottom:40px">
           <p style="padding:18px 0">
-            ${fav.length ? 'Показываем ваши избранные места.' : 'Отметьте сердечком свои места, и здесь останутся только они.'}
+            ${fav.length ? 'Showing your favourite places.' : 'Mark your places with a heart and only they will stay here.'}
           </p>
           <div class="cards">
             ${l
@@ -38,7 +38,7 @@ views.light = () => {
                   p.phone
                     ? markup`
                   <a class="btn hot" href="tel:${esc(p.phone.replace(/[^+\d]/g, ''))}">${ico('phone')}
-                    <span>Позвонить и заказать</span>
+                    <span>Call and order</span>
                   </a>
                 `
                     : ''
