@@ -52,6 +52,15 @@ describe('the demo', () => {
     assert.equal((await step(id, { paid: true, status: 'done' }, 'courier')).status, 200);
     assert.equal((await call('state')).orders[id].status, 'done');
   });
+  it('starts over with a clean town', async () => {
+    const SQL = await initSqlJs();
+    const second = { DB: createD1(new SQL.Database()) };
+    await seed(second.DB);
+    const response = await worker.fetch(new Request('https://demo.test/api/state'), second, {
+      waitUntil() {},
+    });
+    assert.equal(response.status, 200);
+  });
   it('rolls a failed batch back', async () => {
     const insert = key => env.DB.prepare('INSERT INTO slots VALUES(?,?)').bind(key, 'x');
     await assert.rejects(env.DB.batch([insert('a'), insert('b'), insert('a')]));

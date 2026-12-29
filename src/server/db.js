@@ -64,11 +64,12 @@ const DBX = db => ({
   },
   run: l => db.batch(l),
 });
+const createSchema = db => db.batch(SCHEMA.map(sql => db.prepare(sql)));
 // The schema is created once per worker instance, before the first query
 let schemaReady;
 const prepareSchema = db => {
   if (!schemaReady) {
-    schemaReady = db.batch(SCHEMA.map(sql => db.prepare(sql)));
+    schemaReady = createSchema(db);
     schemaReady.catch(() => {
       schemaReady = null;
     });
@@ -85,4 +86,4 @@ async function limit(D, key, max, ms, msg) {
   if (r[1].results[0].n > max) throw E(429, msg || 'Too many attempts. Wait 15 minutes.');
 }
 
-export { DBX, limit, prepareSchema };
+export { DBX, createSchema, limit, prepareSchema };

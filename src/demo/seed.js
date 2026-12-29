@@ -1,5 +1,5 @@
 /* First contents of the demo database: a town on the map, a courier, a driver and an evening of orders. */
-import { DBX, prepareSchema } from '../server/db.js';
+import { DBX, createSchema } from '../server/db.js';
 import { DAY, sha } from '../server/util.js';
 import { PARTNERS } from '../shared/partners.js';
 import * as TK from '../shared/rules.js';
@@ -99,7 +99,8 @@ function pastOrder(guest, index) {
 }
 
 async function seed(d1) {
-  await prepareSchema(d1);
+  // Starting over opens a second database in the same worker, so its schema cannot rely on the first
+  await createSchema(d1);
   const D = DBX(d1);
   if (await D.meta('admin')) return;
   const till = Date.now() + 365 * DAY;

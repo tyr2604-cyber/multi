@@ -36,11 +36,16 @@ const answer = async (event, path) => {
   return worker.fetch(request, env, { waitUntil: promise => promise.catch(() => {}) });
 };
 
+const broken = error => {
+  console.error(error);
+  return Response.json({ error: 'The demo stopped. Press Start over or reload the page.' }, { status: 500 });
+};
+
 self.addEventListener('fetch', event => {
   const { url, method } = event.request;
   if (!url.startsWith(base())) return;
   const path = url.slice(base().length);
-  if (/^(api|photos)\//.test(path)) event.respondWith(answer(event, path));
+  if (/^(api|photos)\//.test(path)) event.respondWith(answer(event, path).catch(broken));
   else if (method === 'GET') event.respondWith(serve(event.request));
 });
 
