@@ -2,7 +2,7 @@
 const $$ = selector => [...document.querySelectorAll(selector)];
 const frames = $$('.fr');
 const tabs = $$('[data-tab]');
-const small = matchMedia('(max-width: 1000px)');
+const small = matchMedia('(max-width: 1360px)');
 const DEMO = new URL(frames[0].querySelector('iframe').dataset.src, location.href).href;
 
 localStorage.setItem('tk-lang', JSON.stringify(document.body.dataset.lang));

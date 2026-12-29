@@ -13,6 +13,9 @@ const controlled = () =>
     ? Promise.resolve()
     : new Promise(done => navigator.serviceWorker.addEventListener('controllerchange', done, { once: true }));
 
+// Inside a drawn phone a desktop scrollbar would give the picture away
+if (window !== window.parent) document.documentElement.style.scrollbarWidth = 'none';
+
 const boot = async () => {
   if (!('serviceWorker' in navigator)) {
     say('The demo keeps its server in your browser. Please open it in a normal, non-private window.');

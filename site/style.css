@@ -954,6 +954,9 @@ button {
   .row4 article {
     scroll-snap-align: start;
   }
+}
+/* Below this width four apps would be narrower than any real phone */
+@media (max-width: 1360px) {
   .four {
     grid-template-columns: minmax(0, 26rem);
     padding-inline: 0.8rem;
