@@ -1,0 +1,29 @@
+{
+  "name": "MULTI Courier",
+  "short_name": "Courier",
+  "lang": "en",
+  "id": "/multi/demo/courier/",
+  "start_url": "/multi/demo/courier/",
+  "scope": "/multi/demo/courier/",
+  "display": "standalone",
+  "background_color": "#ff4a3d",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/multi/demo/icons/courier-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/multi/demo/icons/courier-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/multi/demo/icons/courier-mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

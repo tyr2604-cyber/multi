@@ -1,0 +1,29 @@
+{
+  "name": "MULTI Taxi",
+  "short_name": "Taxi",
+  "lang": "en",
+  "id": "/multi/demo/taxi/",
+  "start_url": "/multi/demo/taxi/",
+  "scope": "/multi/demo/taxi/",
+  "display": "standalone",
+  "background_color": "#35c4c0",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/multi/demo/icons/taxi-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/multi/demo/icons/taxi-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/multi/demo/icons/taxi-mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

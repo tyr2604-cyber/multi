@@ -1,0 +1,29 @@
+{
+  "name": "MULTI Driver",
+  "short_name": "Driver",
+  "lang": "en",
+  "id": "/multi/demo/driver/",
+  "start_url": "/multi/demo/driver/",
+  "scope": "/multi/demo/driver/",
+  "display": "standalone",
+  "background_color": "#1d1330",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/multi/demo/icons/driver-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/multi/demo/icons/driver-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/multi/demo/icons/driver-mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

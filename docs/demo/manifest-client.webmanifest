@@ -1,0 +1,43 @@
+{
+  "name": "MULTI: your town in one app",
+  "short_name": "MULTI",
+  "lang": "en",
+  "id": "/multi/demo/",
+  "start_url": "/multi/demo/",
+  "scope": "/multi/demo/",
+  "display": "standalone",
+  "background_color": "#8fd3f5",
+  "theme_color": "#8fd3f5",
+  "icons": [
+    {
+      "src": "/multi/demo/icons/client-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/multi/demo/icons/client-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/multi/demo/icons/client-mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Taxi",
+      "url": "/multi/demo/#taxi"
+    },
+    {
+      "name": "Food",
+      "url": "/multi/demo/#food"
+    },
+    {
+      "name": "Saved offline",
+      "url": "/multi/demo/#light"
+    }
+  ]
+}
